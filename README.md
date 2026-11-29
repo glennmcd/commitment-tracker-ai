@@ -4,7 +4,7 @@ Commitment Tracker AI reads a conversation transcript and returns the commitment
 whom, and by when. Every statement gets one of eight labels, so a firm promise is kept apart from a hedge, a
 request, a promise someone else made, or a refusal.
 
-Demo at https://commitmentai.g26work.com. To use it, ask for access in a GitHub issue.
+Demo at https://commitmentai.gceaventures.com. To use it, ask for access in a GitHub issue.
 
 ![Commitment Tracker AI: finding a commitment made based on an event, and a date.  Also a refusal](docs/media/commitment-tracker-ai1.gif)
 
@@ -42,7 +42,7 @@ Part 1 is the text API and an evaluation harness. Part 2 adds audio, a web demo 
 
 ## The demo
 
-The site at `commitmentai.g26work.com` takes a conversation three ways and shows the same result for each:
+The site at `commitmentai.gceaventures.com` takes a conversation three ways and shows the same result for each:
 
 - **Type or paste** one `Speaker: text` line per turn. Six prompt chips ("Try a hedge", "Try sarcasm") fill in
   examples that invite a mistake.
@@ -241,7 +241,7 @@ so a rerun only calls the model for what changed. The cache stores finished resp
 after changing the extractor or the date resolver, run with `--no-cache` or delete the cache folder.
 
 CI holds committed reports to `backend/eval/baseline.json` without calling a model, and the results are published on
-the site at [/evals](https://commitmentai.g26work.com/evals/). [docs/evaluation.md](docs/evaluation.md) covers drafting,
+the site at [/evals](https://commitmentai.gceaventures.com/evals/). [docs/evaluation.md](docs/evaluation.md) covers drafting,
 importing, blind review, audio clips, the gate and costs.
 
 ### Results

@@ -1,9 +1,14 @@
 # Deploying
 
-How to put the demo live at `commitmentai.g26work.com`. You run every command here: the agent synthesizes and tests
+How to put the demo live at `commitmentai.gceaventures.com`. You run every command here: the agent synthesizes and tests
 the stacks but never deploys, creates AWS resources or attaches the SCP. The design is in
 [the Part 2 plan](plans/part-2-audio-and-deploy.md), and the reasons for the separate account are in
 [ADR 0007](decisions/0007-separate-aws-account.md).
+
+**The move to gceaventures.com (2026-11).** The demo moved from `commitmentai.g26work.com` to
+`commitmentai.gceaventures.com`. The `gceaventures.com` hosted zone is in this project account, so step 4's delegated
+`commitmentai.g26work.com` zone is no longer used; the old address becomes a 301 redirect. Deploy the domain change
+only after the `gceaventures.com` zone exists and the domain's name servers point at it.
 
 Two CDK stacks, in `us-east-2`:
 
@@ -160,7 +165,7 @@ the app to its server-rendering platform: in the console, the app's platform sho
 association comes from `cdk.json`. It stays in that file so every deploy carries it, because a deploy without it
 would delete the association.
 
-The API's CORS accepts only `https://commitmentai.g26work.com` and `http://localhost:3000`. Until DNS validation
+The API's CORS accepts only `https://commitmentai.gceaventures.com` and `http://localhost:3000`. Until DNS validation
 finishes, the default `*.amplifyapp.com` address loads but its API calls are refused. To try the API from your own
 machine meanwhile:
 

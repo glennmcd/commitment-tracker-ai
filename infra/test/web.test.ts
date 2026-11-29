@@ -133,7 +133,7 @@ describe("the contract with the API stack and the app", () => {
       context: { customDomain: { domainName: string; subDomains: string[] } };
     };
     const { domainName, subDomains } = cdk.context.customDomain;
-    expect(domainName).toBe("commitmentai.g26work.com");
+    expect(domainName).toBe("commitmentai.gceaventures.com");
     expect(subDomains).toEqual([""]);
     expect((DEFAULT_ORIGINS as readonly string[]).includes(`https://${domainName}`)).toBe(true);
   });
