@@ -59,7 +59,7 @@ const API_ROUTES: readonly (readonly [HttpMethod, string])[] = [
 ];
 
 /** The site and local development: the only origins the API and the upload bucket accept from a browser. */
-export const DEFAULT_ORIGINS = ["https://commitmentai.g26work.com", "http://localhost:3000"] as const;
+export const DEFAULT_ORIGINS = ["https://commitmentai.gceaventures.com", "http://localhost:3000"] as const;
 
 /** 10 requests per second, burst 20: the demo polls a job once a second, and the per-client limits sit behind this. */
 export const DEFAULT_THROTTLE = { rateLimit: 10, burstLimit: 20 } as const;

@@ -5,10 +5,10 @@ import type { Construct } from "constructs";
 /**
  * A custom domain served by the branch. Amplify issues and renews the certificate and, when the domain's Route 53
  * hosted zone is in this account, writes the DNS records itself; with the zone elsewhere it times out waiting for them.
- * The project's zone for commitmentai.g26work.com is delegated into this account (docs/decisions/0007).
+ * The gceaventures.com hosted zone is in this account, so Amplify writes the records for commitmentai.gceaventures.com.
  */
 export interface CustomDomain {
-  /** The domain, for example commitmentai.g26work.com. */
+  /** The domain, for example commitmentai.gceaventures.com. */
   domainName: string;
   /** Prefixes to serve: "" is the domain itself, "www" serves www.<domainName>. */
   subDomains: string[];
