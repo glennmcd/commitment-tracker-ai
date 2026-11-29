@@ -10,6 +10,13 @@ the stacks but never deploys, creates AWS resources or attaches the SCP. The des
 `commitmentai.g26work.com` zone is no longer used; the old address becomes a 301 redirect. Deploy the domain change
 only after the `gceaventures.com` zone exists and the domain's name servers point at it.
 
+**The redirect from g26work.com.** `legacyDomain` in `infra/cdk.json` (same shape as `customDomain`) adds a second
+Amplify association, `commitmentai.g26work.com`, and a 301 rule that sends every path to the same path on
+`commitmentai.gceaventures.com`. Deploy it only after the stack already serves `commitmentai.gceaventures.com` (an
+association for the old name must be gone before a new one can take it), and after the whole `g26work.com` zone is in
+this account with the registration's name servers pointing at it. Delete the delegated `commitmentai.g26work.com` zone
+first, so Amplify writes its records into the one `g26work.com` zone.
+
 Two CDK stacks, in `us-east-2`:
 
 | Stack | Holds |

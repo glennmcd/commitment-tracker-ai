@@ -45,6 +45,19 @@ export const SCENARIOS = {
   badDomainNoSubDomains: web({ customDomain: { domainName: "example.com", subDomains: [] } }),
   badDomainPrefix: web({ customDomain: { domainName: "example.com", subDomains: ["-www"] } }),
   badDomainDuplicate: web({ customDomain: { domainName: "example.com", subDomains: ["www", "www"] } }),
+  webLegacy: web({
+    customDomain: { domainName: "app.example.com", subDomains: [""] },
+    legacyDomain: { domainName: "old.example", subDomains: ["", "www"] },
+  }),
+  badLegacyNoCustom: web({ legacyDomain: { domainName: "old.example", subDomains: [""] } }),
+  badLegacyName: web({
+    customDomain: { domainName: "app.example.com", subDomains: [""] },
+    legacyDomain: { domainName: "Old.example", subDomains: [""] },
+  }),
+  badLegacySame: web({
+    customDomain: { domainName: "app.example.com", subDomains: [""] },
+    legacyDomain: { domainName: "app.example.com", subDomains: ["www"] },
+  }),
   badRepository: web({ repository: "https://example.com/not-github" }),
   badBranch: web({ branch: "-bad branch" }),
   badApiUrl: web({ apiUrl: "http://api.example.com/path" }),
