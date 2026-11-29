@@ -44,6 +44,9 @@ const api = new ApiStack(app, "CommitmentTrackerApi", {
 // the domain association). A -c override arrives as a JSON string.
 const rawDomain = app.node.tryGetContext("customDomain");
 const customDomain = typeof rawDomain === "string" ? JSON.parse(rawDomain) : rawDomain;
+// Optional, same shape: an older domain whose hosts 301 to the custom domain.
+const rawLegacy = app.node.tryGetContext("legacyDomain");
+const legacyDomain = typeof rawLegacy === "string" ? JSON.parse(rawLegacy) : rawLegacy;
 
 // The site on Amplify Hosting, built from GitHub as a static export:
 //   cdk deploy CommitmentTrackerWeb -c repository=https://github.com/<owner>/<repo> -c githubTokenSecretName=<secret>
@@ -55,4 +58,5 @@ new WebStack(app, "CommitmentTrackerWeb", {
   githubTokenSecretName: text("githubTokenSecretName"),
   branch: text("branch"),
   customDomain,
+  legacyDomain,
 });

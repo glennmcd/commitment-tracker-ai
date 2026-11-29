@@ -18,21 +18,35 @@ const DOMAIN_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{
 const SUBDOMAIN_PREFIX = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/;
 const GITHUB_REPOSITORY = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
-function checkCustomDomain({ domainName, subDomains }: CustomDomain): void {
+function checkCustomDomain({ domainName, subDomains }: CustomDomain, field = "customDomain"): void {
   if (!DOMAIN_NAME.test(domainName)) {
-    throw new Error(`customDomain.domainName must be a lowercase domain such as example.com: got "${domainName}"`);
+    throw new Error(`${field}.domainName must be a lowercase domain such as example.com: got "${domainName}"`);
   }
   if (!Array.isArray(subDomains) || subDomains.length === 0) {
-    throw new Error('customDomain.subDomains must list at least one prefix ("" for the domain itself)');
+    throw new Error(`${field}.subDomains must list at least one prefix ("" for the domain itself)`);
   }
   for (const prefix of subDomains) {
     if (prefix !== "" && !SUBDOMAIN_PREFIX.test(prefix)) {
-      throw new Error(`customDomain.subDomains has an invalid prefix: "${prefix}"`);
+      throw new Error(`${field}.subDomains has an invalid prefix: "${prefix}"`);
     }
   }
   if (new Set(subDomains).size !== subDomains.length) {
-    throw new Error("customDomain.subDomains lists a prefix twice");
+    throw new Error(`${field}.subDomains lists a prefix twice`);
   }
+}
+
+/** The host names a domain serves: each prefix joined to the domain ("" is the domain itself). */
+export function domainHosts({ domainName, subDomains }: CustomDomain): string[] {
+  return subDomains.map((prefix) => (prefix ? `${prefix}.${domainName}` : domainName));
+}
+
+/** 301 rules sending every path on each legacy host to the same path on `target` (a host name). */
+export function legacyRedirects(legacy: CustomDomain, target: string): CfnApp.CustomRuleProperty[] {
+  return domainHosts(legacy).map((host) => ({
+    source: `https://${host}/<*>`,
+    target: `https://${target}/<*>`,
+    status: "301",
+  }));
 }
 
 export interface WebStackProps extends StackProps {
@@ -53,6 +67,12 @@ export interface WebStackProps extends StackProps {
    * keep it in cdk.json rather than passing it per deploy.
    */
   customDomain?: CustomDomain;
+  /**
+   * An older domain to keep answering on: each of its hosts redirects permanently (301), keeping the path, to the
+   * first host of `customDomain`, which it requires. Like `customDomain`, keep it in cdk.json, and its hosted zone must
+   * be in this account.
+   */
+  legacyDomain?: CustomDomain;
 }
 
 /**
@@ -126,6 +146,15 @@ export class WebStack extends Stack {
       throw new Error(`apiUrl must be an https origin: got "${props.apiUrl}"`);
     }
     if (props.customDomain) checkCustomDomain(props.customDomain);
+    const legacy = props.legacyDomain;
+    if (legacy) {
+      checkCustomDomain(legacy, "legacyDomain");
+      if (!props.customDomain) throw new Error("legacyDomain needs customDomain, the address it redirects to");
+      if (legacy.domainName === props.customDomain.domainName) {
+        throw new Error("legacyDomain.domainName must differ from customDomain.domainName");
+      }
+    }
+    const siteHost = props.customDomain ? domainHosts(props.customDomain)[0] : undefined;
     Tags.of(this).add("project", "commitment-tracker");
 
     const connected = Boolean(props.repository && props.githubTokenSecretName);
@@ -147,6 +176,7 @@ export class WebStack extends Stack {
         { name: "NEXT_TELEMETRY_DISABLED", value: "1" },
         { name: "NEXT_PUBLIC_API_BASE_URL", value: props.apiUrl },
       ],
+      ...(legacy && siteHost ? { customRules: legacyRedirects(legacy, siteHost) } : {}),
     });
 
     const branch = new CfnBranch(this, "Branch", {
@@ -166,6 +196,18 @@ export class WebStack extends Stack {
       });
       // The branch name is a plain string, so CloudFormation would not otherwise wait for the branch to exist.
       domain.addResourceDependency(branch);
+
+      if (legacy) {
+        const legacyDomain = new CfnDomain(this, "LegacyDomain", {
+          appId: this.app.attrAppId,
+          domainName: legacy.domainName,
+          enableAutoSubDomain: false,
+          subDomainSettings: legacy.subDomains.map((prefix) => ({ prefix, branchName })),
+        });
+        legacyDomain.addResourceDependency(branch);
+        // Amplify updates one domain association of an app at a time.
+        legacyDomain.addResourceDependency(domain);
+      }
     }
 
     if (!connected) {
@@ -178,9 +220,7 @@ export class WebStack extends Stack {
 
     new CfnOutput(this, "AmplifyAppId", { value: this.app.attrAppId });
     new CfnOutput(this, "SiteUrl", {
-      value: props.customDomain
-        ? `https://${props.customDomain.subDomains[0] ? `${props.customDomain.subDomains[0]}.` : ""}${props.customDomain.domainName}`
-        : `https://${branchName}.${this.app.attrDefaultDomain}`,
+      value: siteHost ? `https://${siteHost}` : `https://${branchName}.${this.app.attrDefaultDomain}`,
       description: "The site",
     });
   }
