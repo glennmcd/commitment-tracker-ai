@@ -6,6 +6,7 @@ Handlers are async so the app can run on Lambda behind an ASGI adapter later. Er
 transcript text, and validation errors drop the input values FastAPI would otherwise echo.
 """
 
+import asyncio
 import logging
 import re
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -18,6 +19,7 @@ import boto3
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -77,6 +79,7 @@ from commitment_tracker.guardrails.metrics import emit_spend_fraction
 from commitment_tracker.guardrails.ratelimit import DynamoRateLimitStore, RateLimiter
 from commitment_tracker.guardrails.spend import DailyBudgetExhausted, DynamoSpendStore, SpendCap
 from commitment_tracker.jobs.audio import AudioInvalid, AudioTooLong
+from commitment_tracker.jobs.local import build_local_job_service
 from commitment_tracker.jobs.service import (
     JobService,
     JobsUnavailable,
@@ -225,7 +228,12 @@ def create_app(
             app.state.extractor = build_extractor(active_settings)
             app.state.uploads = uploads or job_routes.build_upload_signer(active_settings)
             spend_cap = spend or build_spend_cap(active_settings)
-            app.state.jobs = jobs or job_routes.build_job_service(active_settings, spend_cap)
+            job_service = jobs or job_routes.build_job_service(active_settings, spend_cap)
+            if job_service is None and active_settings.local_jobs:
+                job_service = build_local_job_service(
+                    app.state.extractor, asyncio.get_running_loop(), spend_cap
+                )
+            app.state.jobs = job_service
             app.state.limiter = limiter or build_limiter(active_settings)
             app.state.spend = spend_cap
             app.state.feedback = feedback or job_routes.build_feedback_service(active_settings)
@@ -265,6 +273,22 @@ def create_app(
                 "request method=%s path=%s pwsource=%s", request.method, request.url.path, source
             )
         return await call_next(request)
+
+    # Added last so it is the outermost middleware and answers preflights before anything else.
+    cors_origins = (settings or Settings()).cors_origin_list
+    if cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=cors_origins,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["content-type", "authorization", "x-source"],
+            expose_headers=[
+                "retry-after",
+                "ratelimit-limit",
+                "ratelimit-remaining",
+                "ratelimit-reset",
+            ],
+        )
 
     @app.exception_handler(RequestValidationError)
     async def _invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:

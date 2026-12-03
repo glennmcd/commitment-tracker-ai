@@ -19,6 +19,7 @@ export default function EvalsLayout({ children }: { children: ReactNode }) {
         <Link href="/">Demo</Link>
         <Link href="/evals/">Results</Link>
         <Link href="/evals/compare/">Compare runs</Link>
+        <Link href="/eval-imports/">Import</Link>
       </nav>
       {children}
       <Footer version={process.env.NEXT_PUBLIC_APP_VERSION} />

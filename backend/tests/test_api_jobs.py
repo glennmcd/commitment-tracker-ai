@@ -1,6 +1,7 @@
 """POST /jobs, GET /jobs/{id} and GET /samples through the TestClient, on fakes."""
 
 import logging
+import time
 from typing import Any
 
 import pytest
@@ -14,8 +15,10 @@ from commitment_tracker.jobs.record import JobStatus, JobUpdate
 from commitment_tracker.jobs.samples import SampleCatalog, SampleClip
 from commitment_tracker.jobs.service import JobService
 from commitment_tracker.schemas import Turn
+from commitment_tracker.settings import Settings
 from commitment_tracker.transcription.fake import FakeTranscriber
-from tests.fakes import FakeAdapter, FakeAudioStore, FakeDispatcher
+from tests.fakes import FakeAdapter, FakeAudioStore, FakeDispatcher, reply
+from tests.test_api import GOOD_OUTPUT
 from tests.test_jobs import analysis
 from tests.wav import make_wav
 
@@ -182,6 +185,32 @@ def test_without_a_job_service_the_routes_are_503() -> None:
     ):
         assert response.status_code == 503
         assert response.json()["error"]["code"] == "jobs_unavailable"
+
+
+def test_local_jobs_run_a_text_job_in_process(monkeypatch: pytest.MonkeyPatch) -> None:
+    extractor = Extractor(FakeAdapter(reply(GOOD_OUTPUT)), load_prompt("v1"))
+    monkeypatch.setattr("commitment_tracker.api.app.build_extractor", lambda _: extractor)
+    settings = Settings(_env_file=None, local_jobs=True)
+
+    with TestClient(create_app(settings=settings)) as client:
+        assert [s["id"] for s in client.get("/samples").json()]
+        job_id = client.post("/jobs", json=TEXT_BODY).json()["job_id"]
+        for _ in range(100):
+            body = client.get(f"/jobs/{job_id}").json()
+            if body["status"] in ("done", "failed"):
+                break
+            time.sleep(0.05)
+
+    assert body["status"] == "done"
+    assert body["analysis"]["metadata"]["prompt_version"] == "v1"
+
+
+def test_without_local_jobs_or_aws_the_routes_stay_503(monkeypatch: pytest.MonkeyPatch) -> None:
+    extractor = Extractor(FakeAdapter(), load_prompt("v1"))
+    monkeypatch.setattr("commitment_tracker.api.app.build_extractor", lambda _: extractor)
+
+    with TestClient(create_app(settings=Settings(_env_file=None))) as client:
+        assert client.get("/samples").status_code == 503
 
 
 def test_text_jobs_without_a_dispatcher_are_503() -> None:

@@ -141,6 +141,15 @@ uv run uvicorn commitment_tracker.api.app:app --port 8000
 curl -X POST http://localhost:8000/analyze -H "content-type: application/json" -d '{"call_date": "2026-10-21", "transcript": [{"speaker": "seller", "text": "I will send the pricing by Friday."}]}'
 ```
 
+To call the local API from the frontend's dev server (`bun run dev`, port 3000), set
+`CORS_ORIGINS=http://localhost:3000` (comma-separated for several) in `backend/.env` and
+`NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` for the frontend. Without it the browser's preflight gets a 405.
+The app does no authorization itself; on AWS API Gateway checks the site password and answers CORS.
+
+The job routes (`/samples`, `/jobs`) need AWS storage. To run them on a laptop, set `LOCAL_JOBS=true` in
+`backend/.env`: jobs are kept in memory and a pasted transcript is analysed in the API process, so the demo's
+text mode works. Audio uploads and sample clips still fail, because they need S3 and Transcribe.
+
 `GET /health` reports the model and prompt version. A request is limited to 200 turns and 20,000 characters.
 Errors share one body, `{"error": {"code", "message", "details"}}`:
 

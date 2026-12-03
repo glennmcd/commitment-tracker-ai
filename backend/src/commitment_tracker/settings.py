@@ -51,3 +51,12 @@ class Settings(BaseSettings):
     eval_audio_bucket: str | None = Field(default=None, min_length=1)
     # Only import sets when running locally
     eval_imports_enabled: bool = Field(default=False)
+    # Comma-separated browser origins the app itself answers CORS for, e.g. "http://localhost:3000"
+    # when `bun run dev` calls a local uvicorn. Empty on AWS, where API Gateway handles CORS.
+    cors_origins: str = ""
+    # Run jobs in this process with an in-memory store instead of AWS (the job routes, minus audio).
+    local_jobs: bool = False
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

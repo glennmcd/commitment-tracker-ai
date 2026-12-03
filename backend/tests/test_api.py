@@ -64,6 +64,30 @@ def test_health_reports_model_and_prompt() -> None:
     assert response.json() == {"status": "ok", "model": "claude-opus-5-5", "prompt_version": "v1"}
 
 
+# --- CORS ----------------------------------------------------------------------------------------
+
+PREFLIGHT = {
+    "Origin": "http://localhost:3000",
+    "Access-Control-Request-Method": "GET",
+    "Access-Control-Request-Headers": "authorization",
+}
+
+
+def test_cors_preflight_is_answered_for_configured_origins() -> None:
+    extractor = Extractor(FakeAdapter(), load_prompt("v1"))
+    app = create_app(extractor=extractor, settings=Settings(cors_origins="http://localhost:3000"))
+    response = TestClient(app).options("/samples", headers=PREFLIGHT)
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "authorization" in response.headers["access-control-allow-headers"]
+
+
+def test_no_cors_without_configured_origins() -> None:
+    extractor = Extractor(FakeAdapter(), load_prompt("v1"))
+    app = create_app(extractor=extractor, settings=Settings(cors_origins=""))
+    assert TestClient(app).options("/samples", headers=PREFLIGHT).status_code == 405
+
+
 # --- Analyze -------------------------------------------------------------------------------------
 
 
