@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.0](https://github.com/glennmcd/commitment-tracker-ai/compare/v0.14.0...v0.15.0) (2026-12-03)
+
+
+### Features
+
+* redirect commitmentai.g26work.com to commitmentai.gceaventures.com ([#97](https://github.com/glennmcd/commitment-tracker-ai/issues/97)) ([4cf0d4b](https://github.com/glennmcd/commitment-tracker-ai/commit/4cf0d4bdd19fce48c70980c665592156e02becc9))
+
+
+### Bug Fixes
+
+* **frontend:** upgrade Next.js from 16.4.2 to 16.5.0 ([#100](https://github.com/glennmcd/commitment-tracker-ai/issues/100)) ([0a6daff](https://github.com/glennmcd/commitment-tracker-ai/commit/0a6daff189e4ffbcbc3b29b5a43cdcac12e2fb61))
+* redirect commitmentai.g26work.com with a host-only rule ([#99](https://github.com/glennmcd/commitment-tracker-ai/issues/99)) ([cdd0613](https://github.com/glennmcd/commitment-tracker-ai/commit/cdd06138ab09389e9fa93c409043766985d2629b))
+
 ## [0.14.0](https://github.com/glennmcd/commitment-tracker-ai/compare/v0.13.1...v0.14.0) (2026-11-24)
 
 
