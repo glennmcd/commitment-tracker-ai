@@ -25,6 +25,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Written into the bundle at build time, like NEXT_PUBLIC_API_BASE_URL. Not set when the manifest is unreadable.
   env: version ? { NEXT_PUBLIC_APP_VERSION: version } : {},
+  experimental: { agentUpgrade: "security" },
 };
 
 export default config;
