@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.14.0](https://github.com/glennmcd/commitment-tracker-ai/compare/v0.13.1...v0.14.0) (2026-11-24)
+
+
+### Features
+
+* **eval:** add eval-stats to show thin labels before a run ([#91](https://github.com/glennmcd/commitment-tracker-ai/issues/91)) ([aab6d9d](https://github.com/glennmcd/commitment-tracker-ai/commit/aab6d9db22215c725df1ae17a51e9a2417d31a55))
+* **evaluation:** add eval --estimate to price a run before it runs ([#93](https://github.com/glennmcd/commitment-tracker-ai/issues/93)) ([23c5d5d](https://github.com/glennmcd/commitment-tracker-ai/commit/23c5d5d297c76b7870ccb12fa7f5168f7cc1c474))
+
+## [0.13.1](https://github.com/glennmcd/commitment-tracker-ai/compare/v0.13.0...v0.13.1) (2026-11-23)
+
+
+### Documentation
+
+* bring the evaluation progress page up to v0.13.0 ([#70](https://github.com/glennmcd/commitment-tracker-ai/issues/70)) ([972d79f](https://github.com/glennmcd/commitment-tracker-ai/commit/972d79fa1a39b32968a78cb09f1a7b787d1b9214)), closes [#69](https://github.com/glennmcd/commitment-tracker-ai/issues/69)
+* bring the evaluation progress page up to v0.13.0 ([#74](https://github.com/glennmcd/commitment-tracker-ai/issues/74)) ([098ad3b](https://github.com/glennmcd/commitment-tracker-ai/commit/098ad3b055a9801c7ed32218acdd5d1521a116ad)), closes [#73](https://github.com/glennmcd/commitment-tracker-ai/issues/73)
+
 ## [0.13.0](https://github.com/glennmcd/commitment-tracker-ai/compare/v0.12.0...v0.13.0) (2026-11-18)
 
 

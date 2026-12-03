@@ -67,7 +67,7 @@ describe("the audio bucket", () => {
         CorsRules: [
           {
             AllowedMethods: ["POST"],
-            AllowedOrigins: ["https://commitmentai.g26work.com", "http://localhost:3000"],
+            AllowedOrigins: ["https://commitmentai.gceaventures.com", "http://localhost:3000"],
             AllowedHeaders: ["*"],
           },
         ],
@@ -255,7 +255,7 @@ describe("the HTTP API", () => {
     defaults.template.hasResourceProperties("AWS::ApiGatewayV2::Api", {
       ProtocolType: "HTTP",
       CorsConfiguration: {
-        AllowOrigins: ["https://commitmentai.g26work.com", "http://localhost:3000"],
+        AllowOrigins: ["https://commitmentai.gceaventures.com", "http://localhost:3000"],
         AllowMethods: ["GET", "POST", "OPTIONS"],
         AllowHeaders: ["content-type", "authorization", "x-source"],
         ExposeHeaders: ["retry-after", "ratelimit-limit", "ratelimit-remaining", "ratelimit-reset"],

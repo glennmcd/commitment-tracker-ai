@@ -6,24 +6,27 @@ Where things live. `CLAUDE.md` has the short version; read this when a task need
 - `backend/`: the Python project (its own `pyproject.toml` and `uv.lock`).
   - `src/commitment_tracker/schemas.py`: Pydantic v2 models shared by the API, extractor and evaluation.
   - `src/commitment_tracker/settings.py`: pydantic-settings configuration (model, limits, AWS resource names).
-  - `src/commitment_tracker/extractor/`: prompt files (`prompts/v1.md`, ...), the model adapter, validation with
-    one retry, the quote check, the date resolver and pricing; `two_stage.py` (Haiku screen, Opus on flagged
-    turns) and `factory.build_analyzer` for the named configurations in `settings.CONFIGURATIONS`.
+  - `src/commitment_tracker/extractor/`: prompt files (`prompts/v1.md`, ...) and `prompts/manifest.json`, which pins
+    each one's sha256 (`tests/test_prompt_manifest.py` fails on an edit in place or a file with no entry), the model
+    adapter, validation with one retry, the quote check, the date resolver and pricing; `two_stage.py` (Haiku screen,
+    Opus on flagged turns) and `factory.build_analyzer` for the named configurations in `settings.CONFIGURATIONS`.
   - `src/commitment_tracker/transcription/`: the transcriber protocol, the Amazon Transcribe batch adapter, the
     mapping from Transcribe output to timed turns, and a fake.
   - `src/commitment_tracker/jobs/`: the job record and its stores (DynamoDB, memory), presigned uploads, WAV
     checks, sample clips (`samples.json`) and the worker that transcribes, analyzes and deletes the audio.
   - `src/commitment_tracker/feedback/`: span thumbs up or down, with optional consent to keep the transcript.
   - `src/commitment_tracker/guardrails/`: per-client rate limits and the daily spend cap.
-  - `src/commitment_tracker/api/`: FastAPI app (`GET /health`, `POST /analyze`, `POST /uploads`, `POST /jobs`,
-    `GET /jobs/{job_id}`, `POST /feedback`, `GET /samples`) and `export_openapi.py`.
+  - `src/commitment_tracker/api/`: FastAPI app (`GET /health`, `POST /analyze`, the eval-import routes) in `app.py`;
+    the job routes (`POST /uploads`, `POST /jobs`, `GET /jobs/{job_id}`, `POST /feedback`, `GET /samples`) in
+    `job_routes.py`; the rate-limit and spend guards in `guards.py`; and `export_openapi.py`.
   - `src/commitment_tracker/lambda_handlers.py`: the Mangum API handler and the worker handler; one zip serves
     both, and the Anthropic key is read from SSM on a cold start.
   - `src/commitment_tracker/evaluation/`: the eval runner and its tools (`cli.py` is `eval`, `eval-sets`,
     `eval-compare` and `eval-export-site`; `curation_cli.py` the `eval import|review|promote|rescore`
-    subcommands, `gate_cli.py` `eval-gate`, `audio_cli.py` `eval-audio`): sets
+    subcommands, `stats.py` and `stats_cli.py` `eval-stats` (label mix and thin labels), `gate_cli.py` `eval-gate`,
+    `audio_cli.py` `eval-audio`): sets
     and hashes (`sets.py`, `dataset.py`), leak checks, import, blind review, promote, agreement, reports and
-    re-scoring, compare, the regression gate (`gate.py`), audio clips and transcribed scoring (`audio.py`,
+    re-scoring, compare, the regression gate (`gate.py`), the pre-run cost estimate (`estimate.py`), audio clips and transcribed scoring (`audio.py`,
     `audio_eval.py`, `synthesis.py`) and the site export. `docs/evaluation.md` is the user guide.
   - `eval/`: `sets/<name>/` (items and manifest per set) and `reports/<set>/` (committed),
     `generation/prompt-v1.md` (the prompt for drafting items with other models); `.cache/` holds cached model
@@ -31,7 +34,7 @@ Where things live. `CLAUDE.md` has the short version; read this when a task need
   - `samples/`: the scripted dialogues behind the demo's sample clips and their ground truth.
   - `scripts/`: run by hand with AWS credentials: `make_samples.py` (Polly clips), `measure_latency.py` and
     `check_audio_gone.py` against the deployed stack.
-  - `tests/test_layout.py`: enforces the import layering below.
+  - `tests/test_layout.py`: enforces the import layering below and that only `extractor/anthropic_adapter.py` imports the Anthropic SDK.
 - `docs/plans/`: build plans; `part-1-extraction-call.md` is the accepted design for the model call,
   `part-2-audio-and-deploy.md` for audio and deployment, and `part-3-evaluation.md` for evaluation.
 - `docs/decisions/`: numbered ADRs. `docs/releasing.md`: how versions and releases work. `docs/deploying.md`: the

@@ -35,6 +35,10 @@ refuse to mix versions.
 `uv run eval-sets` lists every set with its role, size, hash prefix, review counts, label mix and provenance mix.
 `--agreement` adds how often my blind labels agreed with each generator's.
 
+`uv run eval-stats` shows each text set's spans per label (every label, zero included) and its items per provenance.
+A label under `--floor` spans (default 10) is marked `thin`. `--strict` exits 1 when a set it judges has a thin label:
+every non-staging text set, or only the one named by `--set`, since staging sets are still awaiting review.
+
 The suite fails if a transcript appears in two sets, an id is used twice, a turn of six or more words from a non-dev
 item is quoted in a prompt file, a Claude draft is in `test`, or an audio clip points at a missing item.
 
@@ -113,6 +117,12 @@ Responses are cached in `eval/.cache/` per stage, by transcript, model, prompt t
 for what changed, and two-stage's screen reuses a Haiku run's responses. `--offline` answers only from the cache and
 exits before calling anything if an item is missing; `--no-cache` always calls the model.
 
+`--estimate` says what a run will cost before it runs: it counts cache hits and misses for the same set, model and
+prompt, and prices the misses from the mean tokens of cached responses (`extractor/pricing.py` rates). It makes no
+model calls and writes no report. A model with no cached responses is priced from other models' responses for the
+same prompt, which is a rough guide. Two-stage's extract windows are only known once the screen is cached, so an
+item with an uncached screen is counted but not priced, and the total is then a lower bound.
+
 Reports go to `eval/reports/<set>/` as JSON and markdown. Runs with `--data` or on a staging batch go to
 `eval/reports/adhoc/`, which is never gated or published. A run on `test` prints which prompt versions already have a
 test report: tune prompts on `dev`, commit a version only when it is final, then run it on `test`.
@@ -160,6 +170,12 @@ evaluation code, settings, sets, reports or baseline change. It never calls a mo
 
 Field-accuracy changes print as warnings. When a change in score is intended, run the gated configurations, then
 `uv run eval-gate --update-baseline`, and commit the reports with the new baseline.
+
+Every configuration with a committed report on a gated set must be either gated (in `baseline.sets.<set>.configurations`)
+or ungated (in `baseline.sets.<set>.ungated`, with a `decided` date and a `reason`). Ungated configurations print as
+`UNGATED` lines, so the gate's output names each one. Sonnet is ungated on `test` (decided 2026-11-23): its only committed
+report is on an older version of the set. To gate it, run `uv run eval --set test --config sonnet` (it costs money),
+then `uv run eval-gate --update-baseline --config sonnet`, and remove its `ungated` entry.
 
 ## Publishing
 

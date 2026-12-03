@@ -4,11 +4,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Match } from "aws-cdk-lib/assertions";
 import { DEFAULT_ORIGINS } from "../lib/api-stack.js";
-import { BUILD_SPEC, CUSTOM_HEADERS } from "../lib/web-stack.js";
+import { BUILD_SPEC, CUSTOM_HEADERS, domainHosts, legacyRedirects } from "../lib/web-stack.js";
 import { synthAll } from "./synth.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const { webDefaults, webWithApi, webConnected, webDomain, webBranch, ...others } = synthAll();
+const { webDefaults, webWithApi, webConnected, webDomain, webBranch, webLegacy, ...others } = synthAll();
 
 type Json = Record<string, unknown>;
 
@@ -113,8 +113,52 @@ describe("the custom domain", () => {
   });
 });
 
+describe("the legacy domain", () => {
+  const appProps = (scenario: typeof webLegacy) =>
+    (Object.values(scenario.template.findResources("AWS::Amplify::App"))[0] as { Properties: Record<string, unknown> })
+      .Properties;
+
+  it("lists a domain's hosts and builds path-keeping 301s from each legacy host", () => {
+    expect(domainHosts({ domainName: "example.com", subDomains: ["", "www"] })).toEqual([
+      "example.com",
+      "www.example.com",
+    ]);
+    expect(legacyRedirects({ domainName: "old.example", subDomains: [""] }, "app.example.com")).toEqual([
+      { source: "https://old.example", target: "https://app.example.com", status: "301" },
+    ]);
+  });
+
+  it("redirects every legacy host to the custom domain's first host", () => {
+    expect(appProps(webLegacy).CustomRules).toEqual([
+      { Source: "https://old.example", Target: "https://app.example.com", Status: "301" },
+      { Source: "https://www.old.example", Target: "https://app.example.com", Status: "301" },
+    ]);
+    expect(appProps(webDomain)).not.toHaveProperty("CustomRules");
+  });
+
+  it("adds a second association, after the branch and the custom domain", () => {
+    const domains = webLegacy.template.findResources("AWS::Amplify::Domain") as Record<
+      string,
+      { Properties: Record<string, unknown>; DependsOn?: string[] }
+    >;
+    expect(Object.keys(domains).sort()).toEqual(["Domain", "LegacyDomain"]);
+    expect(domains.LegacyDomain?.Properties).toMatchObject({
+      DomainName: "old.example",
+      EnableAutoSubDomain: false,
+      SubDomainSettings: [
+        { Prefix: "", BranchName: "main" },
+        { Prefix: "www", BranchName: "main" },
+      ],
+    });
+    expect(domains.LegacyDomain?.DependsOn).toEqual(expect.arrayContaining(["Branch", "Domain"]));
+  });
+});
+
 describe("bad web props", () => {
   it.each([
+    ["badLegacyNoCustom", "legacyDomain needs customDomain"],
+    ["badLegacyName", "legacyDomain.domainName must be a lowercase domain"],
+    ["badLegacySame", "legacyDomain.domainName must differ from customDomain.domainName"],
     ["badDomainName", "customDomain.domainName must be a lowercase domain"],
     ["badDomainNoSubDomains", "customDomain.subDomains must list at least one prefix"],
     ["badDomainPrefix", "customDomain.subDomains has an invalid prefix"],
@@ -133,8 +177,12 @@ describe("the contract with the API stack and the app", () => {
       context: { customDomain: { domainName: string; subDomains: string[] } };
     };
     const { domainName, subDomains } = cdk.context.customDomain;
-    expect(domainName).toBe("commitmentai.g26work.com");
+    expect(domainName).toBe("commitmentai.gceaventures.com");
     expect(subDomains).toEqual([""]);
+    expect(JSON.parse(readFileSync(path.join(here, "../cdk.json"), "utf8")).context.legacyDomain).toEqual({
+      domainName: "commitmentai.g26work.com",
+      subDomains: [""],
+    });
     expect((DEFAULT_ORIGINS as readonly string[]).includes(`https://${domainName}`)).toBe(true);
   });
 
