@@ -16,7 +16,7 @@ from pathlib import Path as plibPath
 from typing import Any, Literal
 
 import boto3
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -38,6 +38,8 @@ from commitment_tracker.api.errors import (
     MODEL_REFUSED,
     MODEL_UNAVAILABLE,
     RATE_LIMITED,
+    RUN_IN_PROGRESS,
+    SET_NOT_FOUND,
     VALIDATION,
     ApiError,
     ErrorDetail,
@@ -60,6 +62,7 @@ from commitment_tracker.evaluation.importer import (
     check_batch,
     import_batch,
 )
+from commitment_tracker.evaluation.runs import EvalRunRequest, EvalRunStatus
 from commitment_tracker.evaluation.sets import SETS_DIR
 from commitment_tracker.extractor.errors import (
     ExtractionError,
@@ -181,6 +184,18 @@ IMPORT_RESPONSES = route_responses(
         BATCH_EMPTY,
     )
 )
+EVAL_RUN_RESPONSES = route_responses(
+    errors=(
+        VALIDATION,
+        RUN_IN_PROGRESS,
+        SET_NOT_FOUND,
+    )
+)
+EVAL_RUN_GET_RESPONSES = route_responses(
+    errors=(
+        VALIDATION,
+        )
+    )
 
 
 def _show_app_logs() -> None:
@@ -374,6 +389,20 @@ def create_app(
         return result
 
     app.include_router(job_routes.router)
+
+    @app.post(
+        "/eval-runs", status_code=202, response_model=EvalRunStatus, responses=EVAL_RUN_RESPONSES
+    )
+    async def create_eval_run(body: EvalRunRequest, request: Request) -> EvalRunStatus:
+        # Implement the logic to create an evaluation run here
+        # add a switch similar to imports have (eval_imports_enabled) plus the budget guard
+        raise HTTPException(status_code=501, detail="Evaluation run creation not implemented")
+
+    @app.get("/eval-runs/{run_id}", response_model=EvalRunStatus, responses=EVAL_RUN_GET_RESPONSES)
+    async def get_eval_run(run_id: str, request: Request) -> EvalRunStatus:
+        # Implement the logic to retrieve an evaluation run by its ID here
+
+        raise HTTPException(status_code=501, detail="Evaluation run retrieval not implemented")
 
     @app.post("/eval-imports/check", response_model=ImportReport, responses=IMPORT_RESPONSES)
     async def check_import(body: ImportRequest, request: Request) -> ImportReport | JSONResponse:

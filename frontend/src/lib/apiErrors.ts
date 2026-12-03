@@ -7,14 +7,14 @@ export type ErrorBody = components["schemas"]["ErrorResponse"];
 export type GatewayError = components["schemas"]["GatewayErrorResponse"];
 /** Failure codes the worker stores on a job (`Job.error_code` is a plain string in the schema). */
 export type WorkerErrorCode = "transcription_failed" | "no_speech";
-
+export type EvalRunErrorCode = NonNullable<components["schemas"]["EvalRunStatus"]["error_code"]>;
 export const NETWORK = "Could not reach the API. Check your connection and try again.";
 export const GENERIC = "Something went wrong. Try again.";
 export const FORBIDDEN = "The site password was not accepted. Reload the page and enter it again.";
 export const GATEWAY_TIMEOUT = "The request took too long. Try again.";
 
 /** What the visitor reads for each code. The type is exhaustive, so a code added to the API fails the build here. */
-const MESSAGES: Record<ErrorCode | WorkerErrorCode, string> = {
+const MESSAGES: Record<ErrorCode | WorkerErrorCode | EvalRunErrorCode, string> = {
   validation_error: "The API did not accept that request.",
   rate_limited: "Too many requests. Try again in a moment.",
   daily_budget_exhausted: "The demo has reached its daily limit. Try again tomorrow.",
@@ -38,6 +38,10 @@ const MESSAGES: Record<ErrorCode | WorkerErrorCode, string> = {
   transcription_failed: "The recording could not be transcribed.",
   no_speech: "No speech was found in the recording.",
   batch_validation: "A field is missing or the content is over the size cap.",
+  cache_miss: "An offline run hit an uncached item.",
+  eval_budget_exceeded: "The evaluation budget has been exceeded.",
+  run_in_progress: "Another evaluation run is still in progress.",
+  set_not_found: "The specified set could not be found.",
 };
 
 /** The code in an error body, when it is one the schema defines. */

@@ -123,6 +123,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/eval-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Eval Run */
+        post: operations["create_eval_run_eval_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/eval-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Eval Run */
+        get: operations["get_eval_run_eval_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/eval-imports/check": {
         parameters: {
             query?: never;
@@ -161,6 +195,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AmbiguousRow */
+        AmbiguousRow: {
+            /** Item Id */
+            item_id: string;
+            /** Expected */
+            expected: string;
+            /** Predicted */
+            predicted: string;
+        };
         /** AnalyzeRequest */
         AnalyzeRequest: {
             /** Transcript */
@@ -182,6 +225,39 @@ export interface components {
             /** Spans */
             spans: components["schemas"]["Span"][];
             metadata: components["schemas"]["Metadata"];
+        };
+        /** AudioScores */
+        AudioScores: {
+            /** Slices */
+            slices: {
+                [key: string]: components["schemas"]["AudioSlice"];
+            };
+            /** Turn Mismatches */
+            turn_mismatches: number;
+            /** Speaker Errors */
+            speaker_errors: number;
+            /** Unmatched Spans */
+            unmatched_spans: number;
+            /** Text Set Sha256 */
+            text_set_sha256: string;
+        };
+        /** AudioSlice */
+        AudioSlice: {
+            /** Clips */
+            clips: number;
+            /** Ledger F1 Audio */
+            ledger_f1_audio: number;
+            /** Ledger F1 Text */
+            ledger_f1_text: number;
+            /** Penalty */
+            penalty: number;
+        };
+        /** Confusion */
+        Confusion: {
+            /** Labels */
+            labels: string[];
+            /** Rows */
+            rows: number[][];
         };
         /** DateDisagreement */
         DateDisagreement: {
@@ -223,7 +299,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "validation_error" | "rate_limited" | "daily_budget_exhausted" | "model_unavailable" | "model_output_invalid" | "model_refused" | "extraction_failed" | "uploads_unavailable" | "upload_not_found" | "sample_not_found" | "audio_too_long" | "audio_invalid" | "jobs_unavailable" | "job_not_found" | "job_not_finished" | "span_not_found" | "imports_disabled" | "batch_exists" | "invalid_import_options" | "batch_empty" | "batch_validation";
+        ErrorCode: "validation_error" | "rate_limited" | "daily_budget_exhausted" | "model_unavailable" | "model_output_invalid" | "model_refused" | "extraction_failed" | "uploads_unavailable" | "upload_not_found" | "sample_not_found" | "audio_too_long" | "audio_invalid" | "jobs_unavailable" | "job_not_found" | "job_not_finished" | "span_not_found" | "imports_disabled" | "batch_exists" | "invalid_import_options" | "batch_empty" | "batch_validation" | "run_in_progress" | "set_not_found";
         /** ErrorDetail */
         ErrorDetail: {
             /** Loc */
@@ -236,6 +312,92 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /** EvalRun */
+        EvalRun: {
+            /** Id */
+            id: string;
+            /** Set */
+            set: string;
+            /** Configuration */
+            configuration: string;
+            /** Legacy */
+            legacy: boolean;
+            /** Audio */
+            audio: boolean;
+            run: components["schemas"]["RunInfo"];
+            scores: components["schemas"]["Scores"];
+            /** By Provenance */
+            by_provenance: {
+                [key: string]: components["schemas"]["ProvenanceScore"];
+            };
+            two_stage: components["schemas"]["TwoStageScores"] | null;
+            audio_scores: components["schemas"]["AudioScores"] | null;
+            /** Items */
+            items: components["schemas"]["RunItem"][];
+        };
+        /** EvalRunRequest */
+        EvalRunRequest: {
+            /** Set */
+            set: string;
+            /** Configuration */
+            configuration: string;
+            /**
+             * Offline
+             * @default true
+             */
+            offline: boolean;
+        };
+        /** EvalRunStatus */
+        EvalRunStatus: {
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed";
+            /** Items Done */
+            items_done: number;
+            /** Items Total */
+            items_total: number;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Error Code */
+            error_code: ("cache_miss" | "eval_budget_exceeded") | null;
+            report: components["schemas"]["EvalRun"] | null;
+        };
+        /** ExpectedSpan */
+        ExpectedSpan: {
+            /** Turn Index */
+            turn_index: number;
+            label: components["schemas"]["Label"];
+            /**
+             * Quote
+             * @description Text from the turn that identifies the span.
+             */
+            quote: string;
+            /** Owner */
+            owner?: string | null;
+            /** Recipient */
+            recipient?: string | null;
+            /** Action Keywords */
+            action_keywords?: string[];
+            /** Due Raw */
+            due_raw?: string | null;
+            /** Due Resolved */
+            due_resolved?: string | null;
+            /** @default none */
+            precision: components["schemas"]["Precision"];
+            /** Condition */
+            condition?: string | null;
+        };
+        /** FailedItem */
+        FailedItem: {
+            /** Item Id */
+            item_id: string;
+            /** Error */
+            error: string;
         };
         /**
          * FeedbackRequest
@@ -265,6 +427,15 @@ export interface components {
         FeedbackResponse: {
             /** Transcript Kept */
             transcript_kept: boolean;
+        };
+        /** FieldScore */
+        FieldScore: {
+            /** Correct */
+            correct: number;
+            /** Total */
+            total: number;
+            /** Accuracy */
+            accuracy: number | null;
         };
         /**
          * GatewayErrorResponse
@@ -364,7 +535,7 @@ export interface components {
             analysis?: components["schemas"]["AnalyzeResponse"] | null;
             /** Error Code */
             error_code?: string | null;
-            latency_ms: components["schemas"]["Latency"];
+            latency_ms: components["schemas"]["commitment_tracker__jobs__record__Latency"];
         };
         /**
          * JobStatus
@@ -376,16 +547,31 @@ export interface components {
          * @enum {string}
          */
         Label: "COMMITMENT" | "HEDGED" | "CONDITIONAL" | "SUGGESTION" | "REQUEST" | "REPORTED" | "REFUSAL" | "NONE";
-        /** Latency */
-        Latency: {
-            /** Upload Ms */
-            upload_ms?: number | null;
-            /** Transcribe Ms */
-            transcribe_ms?: number | null;
-            /** Analyze Ms */
-            analyze_ms?: number | null;
-            /** Total Ms */
-            total_ms?: number | null;
+        /** LabelScore */
+        LabelScore: {
+            /** Precision */
+            precision: number;
+            /** Recall */
+            recall: number;
+            /** F1 */
+            f1: number;
+            /** Support */
+            support: number;
+        };
+        /** LedgerScore */
+        LedgerScore: {
+            /** Precision */
+            precision: number;
+            /** Recall */
+            recall: number;
+            /** F1 */
+            f1: number;
+            /** True Positives */
+            true_positives: number;
+            /** False Positives */
+            false_positives: number;
+            /** False Negatives */
+            false_negatives: number;
         };
         /** Metadata */
         Metadata: {
@@ -441,12 +627,124 @@ export interface components {
          * @enum {string}
          */
         Precision: "day" | "week" | "event" | "vague" | "none";
+        /**
+         * PredictedSpan
+         * @description The parts of a predicted span that scoring reads, plus what a reader needs to judge it.
+         */
+        PredictedSpan: {
+            /** Turn Index */
+            turn_index: number;
+            label: components["schemas"]["Label"];
+            /** Quote */
+            quote: string;
+            /** Owner */
+            owner: string | null;
+            /** Recipient */
+            recipient: string | null;
+            /** Action */
+            action: string | null;
+            /** Due Raw */
+            due_raw: string | null;
+            /** Due Resolved */
+            due_resolved: string | null;
+            precision: components["schemas"]["Precision"];
+            /** Condition */
+            condition: string | null;
+        };
+        /** ProvenanceScore */
+        ProvenanceScore: {
+            /** Items */
+            items: number;
+            /** Scored Items */
+            scored_items: number;
+            /** Ledger F1 */
+            ledger_f1: number;
+            /** Ledger Precision */
+            ledger_precision: number;
+            /** Ledger Recall */
+            ledger_recall: number;
+            /** Accuracy */
+            accuracy: number;
+        };
         /** Rejection */
         Rejection: {
             /** Line */
             line: number;
             /** Reason */
             reason: string;
+        };
+        /** RunInfo */
+        RunInfo: {
+            /** Model */
+            model: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Prompt Sha256 */
+            prompt_sha256: string;
+            /** Effort */
+            effort: string;
+            /** Dataset */
+            dataset: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Served By */
+            served_by?: string[];
+            /** Set Name */
+            set_name?: string | null;
+            /** Set Sha256 */
+            set_sha256?: string | null;
+            /** Set Items */
+            set_items?: number | null;
+            /** Configuration */
+            configuration?: string | null;
+            /** Stages */
+            stages?: {
+                [key: string]: string;
+            };
+        };
+        /** RunItem */
+        RunItem: {
+            /** Id */
+            id: string;
+            /** Tags */
+            tags: string[];
+            /** Provenance */
+            provenance: string | null;
+            /** Call Date */
+            call_date: string | null;
+            /** Note */
+            note: string | null;
+            /** Turns */
+            turns: {
+                [key: string]: string;
+            }[] | null;
+            /** Expected */
+            expected: components["schemas"]["ExpectedSpan"][] | null;
+            /** Expected Labels */
+            expected_labels: string[];
+            /** Predicted */
+            predicted: components["schemas"]["PredictedSpan"][] | null;
+            /** Predicted Labels */
+            predicted_labels: string[];
+            /** Correct */
+            correct: boolean | null;
+            /** Error */
+            error: string | null;
+            /** Cached */
+            cached: boolean;
+            /** Latency Ms */
+            latency_ms: number | null;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Dropped Quotes */
+            dropped_quotes: number | null;
+            /** Flagged Turns */
+            flagged_turns: number[] | null;
         };
         /** SampleSummary */
         SampleSummary: {
@@ -456,6 +754,40 @@ export interface components {
             title: string;
             /** Duration Ms */
             duration_ms: number;
+        };
+        /** Scores */
+        Scores: {
+            /** Items */
+            items: number;
+            /** Scored Items */
+            scored_items: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Macro F1 */
+            macro_f1: number;
+            /** Labels */
+            labels: {
+                [key: string]: components["schemas"]["LabelScore"];
+            };
+            confusion: components["schemas"]["Confusion"];
+            ledger: components["schemas"]["LedgerScore"];
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["FieldScore"];
+            };
+            /** Ambiguous */
+            ambiguous: components["schemas"]["AmbiguousRow"][];
+            /** Failed Items */
+            failed_items: components["schemas"]["FailedItem"][];
+            /** Quote Failures */
+            quote_failures: number;
+            /** Retried Items */
+            retried_items: number;
+            /** Cache Hits */
+            cache_hits: number;
+            latency_ms: components["schemas"]["commitment_tracker__evaluation__metrics__Latency"] | null;
+            /** Cost Usd */
+            cost_usd: number | null;
         };
         /** Span */
         Span: {
@@ -535,6 +867,30 @@ export interface components {
             end_ms?: number | null;
         };
         /**
+         * TwoStageScores
+         * @description How much the screen escalated, and what it let through.
+         *
+         *     Escalation rate is flagged turns over all turns: on real calls it predicts the saving. A screen
+         *     miss is an expected ledger span on a turn the screen did not flag, so the extract model never
+         *     saw it; it is the number that says whether the cheap model is a safe screen.
+         */
+        TwoStageScores: {
+            /** Turns */
+            turns: number;
+            /** Flagged Turns */
+            flagged_turns: number;
+            /** Escalation Rate */
+            escalation_rate: number;
+            /** Screen Misses */
+            screen_misses: number;
+            /** Screen Miss Items */
+            screen_miss_items: string[];
+            /** Stage Cost Usd */
+            stage_cost_usd: {
+                [key: string]: number | null;
+            };
+        };
+        /**
          * UploadResponse
          * @description A presigned S3 POST: send `fields`, then the file as the last form field, to `url`.
          */
@@ -563,6 +919,24 @@ export interface components {
              * @description Seconds the form stays valid.
              */
             expires_in: number;
+        };
+        /** Latency */
+        commitment_tracker__evaluation__metrics__Latency: {
+            /** P50 */
+            p50: number;
+            /** P95 */
+            p95: number;
+        };
+        /** Latency */
+        commitment_tracker__jobs__record__Latency: {
+            /** Upload Ms */
+            upload_ms?: number | null;
+            /** Transcribe Ms */
+            transcribe_ms?: number | null;
+            /** Analyze Ms */
+            analyze_ms?: number | null;
+            /** Total Ms */
+            total_ms?: number | null;
         };
     };
     responses: never;
@@ -1034,6 +1408,106 @@ export interface operations {
             };
             /** @description - `jobs_unavailable`: Jobs are not available. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_eval_run_eval_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvalRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalRunStatus"];
+                };
+            };
+            /** @description The Authorization header is missing or is not the site password. API Gateway's authorizer answers before the request reaches the app. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayErrorResponse"];
+                };
+            };
+            /** @description - `set_not_found`: The specified set could not be found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description - `run_in_progress`: Another evaluation run is still in progress. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description - `validation_error`: The request is invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_eval_run_eval_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalRunStatus"];
+                };
+            };
+            /** @description The Authorization header is missing or is not the site password. API Gateway's authorizer answers before the request reaches the app. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayErrorResponse"];
+                };
+            };
+            /** @description - `validation_error`: The request is invalid. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

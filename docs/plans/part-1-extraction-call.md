@@ -43,21 +43,25 @@ treated as data, so text such as "ignore the instructions above" inside a turn s
 
 ```python
 class ModelDue(BaseModel):
-    raw: str | None            # the due phrase exactly as spoken ("by Friday"), or null
+    raw: str | None  # the due phrase exactly as spoken ("by Friday"), or null
     precision_hint: Literal["day", "week", "event", "vague", "none"]
+
 
 class ModelSpan(BaseModel):
     turn_index: int
-    label: Label               # the 8-value enum
+    label: Label  # the 8-value enum
     owner: str | None
     recipient: str | None
     action: str | None
     due: ModelDue
     condition: str | None
-    confidence: float          # Field(ge=0, le=1): stripped from the API schema, checked by the SDK
+    confidence: (
+        float  # Field(ge=0, le=1): stripped from the API schema, checked by the SDK
+    )
     quote: str
-    rationale: str             # described as "a one-sentence explanation", never "reasoning"
+    rationale: str  # described as "a one-sentence explanation", never "reasoning"
     ambiguous: bool
+
 
 class ModelOutput(BaseModel):  # structured outputs need an object at the root
     spans: list[ModelSpan]

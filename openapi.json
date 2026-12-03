@@ -1027,6 +1027,203 @@
         }
       }
     },
+    "/eval-runs": {
+      "post": {
+        "summary": "Create Eval Run",
+        "operationId": "create_eval_run_eval_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalRunStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "- `set_not_found`: The specified set could not be found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "set_not_found": {
+                    "summary": "The specified set could not be found.",
+                    "value": {
+                      "error": {
+                        "code": "set_not_found",
+                        "message": "The specified set could not be found.",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "- `run_in_progress`: Another evaluation run is still in progress.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "run_in_progress": {
+                    "summary": "Another evaluation run is still in progress.",
+                    "value": {
+                      "error": {
+                        "code": "run_in_progress",
+                        "message": "Another evaluation run is still in progress.",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "- `validation_error`: The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "validation_error": {
+                    "summary": "The request is invalid.",
+                    "value": {
+                      "error": {
+                        "code": "validation_error",
+                        "message": "The request is invalid.",
+                        "details": [
+                          {
+                            "loc": [
+                              "body",
+                              "transcript"
+                            ],
+                            "msg": "Field required",
+                            "type": "missing"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The Authorization header is missing or is not the site password. API Gateway's authorizer answers before the request reaches the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayErrorResponse"
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "message": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/eval-runs/{run_id}": {
+      "get": {
+        "summary": "Get Eval Run",
+        "operationId": "get_eval_run_eval_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalRunStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "- `validation_error`: The request is invalid.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "validation_error": {
+                    "summary": "The request is invalid.",
+                    "value": {
+                      "error": {
+                        "code": "validation_error",
+                        "message": "The request is invalid.",
+                        "details": [
+                          {
+                            "loc": [
+                              "body",
+                              "transcript"
+                            ],
+                            "msg": "Field required",
+                            "type": "missing"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The Authorization header is missing or is not the site password. API Gateway's authorizer answers before the request reaches the app.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "message": "Forbidden"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/eval-imports/check": {
       "post": {
         "summary": "Check Import",
@@ -1330,6 +1527,29 @@
   },
   "components": {
     "schemas": {
+      "AmbiguousRow": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "expected": {
+            "type": "string",
+            "title": "Expected"
+          },
+          "predicted": {
+            "type": "string",
+            "title": "Predicted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "expected",
+          "predicted"
+        ],
+        "title": "AmbiguousRow"
+      },
       "AnalyzeRequest": {
         "properties": {
           "transcript": {
@@ -1389,6 +1609,97 @@
           "metadata"
         ],
         "title": "AnalyzeResponse"
+      },
+      "AudioScores": {
+        "properties": {
+          "slices": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AudioSlice"
+            },
+            "type": "object",
+            "title": "Slices"
+          },
+          "turn_mismatches": {
+            "type": "integer",
+            "title": "Turn Mismatches"
+          },
+          "speaker_errors": {
+            "type": "integer",
+            "title": "Speaker Errors"
+          },
+          "unmatched_spans": {
+            "type": "integer",
+            "title": "Unmatched Spans"
+          },
+          "text_set_sha256": {
+            "type": "string",
+            "title": "Text Set Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slices",
+          "turn_mismatches",
+          "speaker_errors",
+          "unmatched_spans",
+          "text_set_sha256"
+        ],
+        "title": "AudioScores"
+      },
+      "AudioSlice": {
+        "properties": {
+          "clips": {
+            "type": "integer",
+            "title": "Clips"
+          },
+          "ledger_f1_audio": {
+            "type": "number",
+            "title": "Ledger F1 Audio"
+          },
+          "ledger_f1_text": {
+            "type": "number",
+            "title": "Ledger F1 Text"
+          },
+          "penalty": {
+            "type": "number",
+            "title": "Penalty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clips",
+          "ledger_f1_audio",
+          "ledger_f1_text",
+          "penalty"
+        ],
+        "title": "AudioSlice"
+      },
+      "Confusion": {
+        "properties": {
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Labels"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "labels",
+          "rows"
+        ],
+        "title": "Confusion"
       },
       "DateDisagreement": {
         "properties": {
@@ -1523,7 +1834,9 @@
           "batch_exists",
           "invalid_import_options",
           "batch_empty",
-          "batch_validation"
+          "batch_validation",
+          "run_in_progress",
+          "set_not_found"
         ],
         "title": "ErrorCode"
       },
@@ -1571,6 +1884,292 @@
           "error"
         ],
         "title": "ErrorResponse"
+      },
+      "EvalRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "set": {
+            "type": "string",
+            "title": "Set"
+          },
+          "configuration": {
+            "type": "string",
+            "title": "Configuration"
+          },
+          "legacy": {
+            "type": "boolean",
+            "title": "Legacy"
+          },
+          "audio": {
+            "type": "boolean",
+            "title": "Audio"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunInfo"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "by_provenance": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProvenanceScore"
+            },
+            "type": "object",
+            "title": "By Provenance"
+          },
+          "two_stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwoStageScores"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audio_scores": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioScores"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "set",
+          "configuration",
+          "legacy",
+          "audio",
+          "run",
+          "scores",
+          "by_provenance",
+          "two_stage",
+          "audio_scores",
+          "items"
+        ],
+        "title": "EvalRun"
+      },
+      "EvalRunRequest": {
+        "properties": {
+          "set": {
+            "type": "string",
+            "title": "Set"
+          },
+          "configuration": {
+            "type": "string",
+            "title": "Configuration"
+          },
+          "offline": {
+            "type": "boolean",
+            "title": "Offline",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "set",
+          "configuration"
+        ],
+        "title": "EvalRunRequest"
+      },
+      "EvalRunStatus": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "items_done": {
+            "type": "integer",
+            "title": "Items Done"
+          },
+          "items_total": {
+            "type": "integer",
+            "title": "Items Total"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cache_miss",
+                  "eval_budget_exceeded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvalRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "status",
+          "items_done",
+          "items_total",
+          "cost_usd",
+          "error_code",
+          "report"
+        ],
+        "title": "EvalRunStatus"
+      },
+      "ExpectedSpan": {
+        "properties": {
+          "turn_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Turn Index"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Quote",
+            "description": "Text from the turn that identifies the span."
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          },
+          "action_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Action Keywords"
+          },
+          "due_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Raw"
+          },
+          "due_resolved": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Resolved"
+          },
+          "precision": {
+            "$ref": "#/components/schemas/Precision",
+            "default": "none"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "turn_index",
+          "label",
+          "quote"
+        ],
+        "title": "ExpectedSpan"
+      },
+      "FailedItem": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "error"
+        ],
+        "title": "FailedItem"
       },
       "FeedbackRequest": {
         "properties": {
@@ -1624,6 +2223,36 @@
           "transcript_kept"
         ],
         "title": "FeedbackResponse"
+      },
+      "FieldScore": {
+        "properties": {
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correct",
+          "total",
+          "accuracy"
+        ],
+        "title": "FieldScore"
       },
       "GatewayErrorResponse": {
         "properties": {
@@ -1890,7 +2519,7 @@
             "title": "Error Code"
           },
           "latency_ms": {
-            "$ref": "#/components/schemas/Latency"
+            "$ref": "#/components/schemas/commitment_tracker__jobs__record__Latency"
           }
         },
         "type": "object",
@@ -1926,56 +2555,71 @@
         ],
         "title": "Label"
       },
-      "Latency": {
+      "LabelScore": {
         "properties": {
-          "upload_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Upload Ms"
+          "precision": {
+            "type": "number",
+            "title": "Precision"
           },
-          "transcribe_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Transcribe Ms"
+          "recall": {
+            "type": "number",
+            "title": "Recall"
           },
-          "analyze_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Analyze Ms"
+          "f1": {
+            "type": "number",
+            "title": "F1"
           },
-          "total_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Total Ms"
+          "support": {
+            "type": "integer",
+            "title": "Support"
           }
         },
-        "additionalProperties": false,
         "type": "object",
-        "title": "Latency"
+        "required": [
+          "precision",
+          "recall",
+          "f1",
+          "support"
+        ],
+        "title": "LabelScore"
+      },
+      "LedgerScore": {
+        "properties": {
+          "precision": {
+            "type": "number",
+            "title": "Precision"
+          },
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          },
+          "f1": {
+            "type": "number",
+            "title": "F1"
+          },
+          "true_positives": {
+            "type": "integer",
+            "title": "True Positives"
+          },
+          "false_positives": {
+            "type": "integer",
+            "title": "False Positives"
+          },
+          "false_negatives": {
+            "type": "integer",
+            "title": "False Negatives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "precision",
+          "recall",
+          "f1",
+          "true_positives",
+          "false_positives",
+          "false_negatives"
+        ],
+        "title": "LedgerScore"
       },
       "Metadata": {
         "properties": {
@@ -2096,6 +2740,144 @@
         ],
         "title": "Precision"
       },
+      "PredictedSpan": {
+        "properties": {
+          "turn_index": {
+            "type": "integer",
+            "title": "Turn Index"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "due_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Raw"
+          },
+          "due_resolved": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Resolved"
+          },
+          "precision": {
+            "$ref": "#/components/schemas/Precision"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn_index",
+          "label",
+          "quote",
+          "owner",
+          "recipient",
+          "action",
+          "due_raw",
+          "due_resolved",
+          "precision",
+          "condition"
+        ],
+        "title": "PredictedSpan",
+        "description": "The parts of a predicted span that scoring reads, plus what a reader needs to judge it."
+      },
+      "ProvenanceScore": {
+        "properties": {
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          },
+          "scored_items": {
+            "type": "integer",
+            "title": "Scored Items"
+          },
+          "ledger_f1": {
+            "type": "number",
+            "title": "Ledger F1"
+          },
+          "ledger_precision": {
+            "type": "number",
+            "title": "Ledger Precision"
+          },
+          "ledger_recall": {
+            "type": "number",
+            "title": "Ledger Recall"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "scored_items",
+          "ledger_f1",
+          "ledger_precision",
+          "ledger_recall",
+          "accuracy"
+        ],
+        "title": "ProvenanceScore"
+      },
       "Rejection": {
         "properties": {
           "line": {
@@ -2113,6 +2895,309 @@
           "reason"
         ],
         "title": "Rejection"
+      },
+      "RunInfo": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "prompt_sha256": {
+            "type": "string",
+            "title": "Prompt Sha256"
+          },
+          "effort": {
+            "type": "string",
+            "title": "Effort"
+          },
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "title": "Duration Seconds"
+          },
+          "served_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Served By"
+          },
+          "set_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Name"
+          },
+          "set_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Sha256"
+          },
+          "set_items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Items"
+          },
+          "configuration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configuration"
+          },
+          "stages": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Stages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "prompt_version",
+          "prompt_sha256",
+          "effort",
+          "dataset",
+          "started_at",
+          "duration_seconds"
+        ],
+        "title": "RunInfo"
+      },
+      "RunItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance"
+          },
+          "call_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Date"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "turns": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turns"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExpectedSpan"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "expected_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Expected Labels"
+          },
+          "predicted": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PredictedSpan"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted"
+          },
+          "predicted_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Predicted Labels"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "dropped_quotes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dropped Quotes"
+          },
+          "flagged_turns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flagged Turns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tags",
+          "provenance",
+          "call_date",
+          "note",
+          "turns",
+          "expected",
+          "expected_labels",
+          "predicted",
+          "predicted_labels",
+          "correct",
+          "error",
+          "cached",
+          "latency_ms",
+          "cost_usd",
+          "dropped_quotes",
+          "flagged_turns"
+        ],
+        "title": "RunItem"
       },
       "SampleSummary": {
         "properties": {
@@ -2136,6 +3221,112 @@
           "duration_ms"
         ],
         "title": "SampleSummary"
+      },
+      "Scores": {
+        "properties": {
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          },
+          "scored_items": {
+            "type": "integer",
+            "title": "Scored Items"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "macro_f1": {
+            "type": "number",
+            "title": "Macro F1"
+          },
+          "labels": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LabelScore"
+            },
+            "type": "object",
+            "title": "Labels"
+          },
+          "confusion": {
+            "$ref": "#/components/schemas/Confusion"
+          },
+          "ledger": {
+            "$ref": "#/components/schemas/LedgerScore"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldScore"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "ambiguous": {
+            "items": {
+              "$ref": "#/components/schemas/AmbiguousRow"
+            },
+            "type": "array",
+            "title": "Ambiguous"
+          },
+          "failed_items": {
+            "items": {
+              "$ref": "#/components/schemas/FailedItem"
+            },
+            "type": "array",
+            "title": "Failed Items"
+          },
+          "quote_failures": {
+            "type": "integer",
+            "title": "Quote Failures"
+          },
+          "retried_items": {
+            "type": "integer",
+            "title": "Retried Items"
+          },
+          "cache_hits": {
+            "type": "integer",
+            "title": "Cache Hits"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/commitment_tracker__evaluation__metrics__Latency"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "scored_items",
+          "accuracy",
+          "macro_f1",
+          "labels",
+          "confusion",
+          "ledger",
+          "fields",
+          "ambiguous",
+          "failed_items",
+          "quote_failures",
+          "retried_items",
+          "cache_hits",
+          "latency_ms",
+          "cost_usd"
+        ],
+        "title": "Scores"
       },
       "Span": {
         "properties": {
@@ -2302,6 +3493,58 @@
         ],
         "title": "Turn"
       },
+      "TwoStageScores": {
+        "properties": {
+          "turns": {
+            "type": "integer",
+            "title": "Turns"
+          },
+          "flagged_turns": {
+            "type": "integer",
+            "title": "Flagged Turns"
+          },
+          "escalation_rate": {
+            "type": "number",
+            "title": "Escalation Rate"
+          },
+          "screen_misses": {
+            "type": "integer",
+            "title": "Screen Misses"
+          },
+          "screen_miss_items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Screen Miss Items"
+          },
+          "stage_cost_usd": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Stage Cost Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turns",
+          "flagged_turns",
+          "escalation_rate",
+          "screen_misses",
+          "screen_miss_items",
+          "stage_cost_usd"
+        ],
+        "title": "TwoStageScores",
+        "description": "How much the screen escalated, and what it let through.\n\nEscalation rate is flagged turns over all turns: on real calls it predicts the saving. A screen\nmiss is an expected ledger span on a turn the screen did not flag, so the extract model never\nsaw it; it is the number that says whether the cheap model is a safe screen."
+      },
       "UploadResponse": {
         "properties": {
           "upload_id": {
@@ -2343,6 +3586,75 @@
         ],
         "title": "UploadResponse",
         "description": "A presigned S3 POST: send `fields`, then the file as the last form field, to `url`."
+      },
+      "commitment_tracker__evaluation__metrics__Latency": {
+        "properties": {
+          "p50": {
+            "type": "integer",
+            "title": "P50"
+          },
+          "p95": {
+            "type": "integer",
+            "title": "P95"
+          }
+        },
+        "type": "object",
+        "required": [
+          "p50",
+          "p95"
+        ],
+        "title": "Latency"
+      },
+      "commitment_tracker__jobs__record__Latency": {
+        "properties": {
+          "upload_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Ms"
+          },
+          "transcribe_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcribe Ms"
+          },
+          "analyze_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analyze Ms"
+          },
+          "total_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Latency"
       }
     },
     "securitySchemes": {

@@ -25,15 +25,13 @@ async function fillAndCheck(rr: RenderResult, user: UserEvent, clickCheck = true
 }
 
 describe("EvalImporter", () => {
-
   it("renders with empty NEXT_PUBLIC_API_BASE_URL", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
-     const user = userEvent.setup();
-     const rr = render(<EvalImporter  />);
+    const user = userEvent.setup();
+    const rr = render(<EvalImporter />);
 
     await fillAndCheck(rr, user, true);
     expect(await screen.findByRole("alert")).toHaveTextContent("NEXT_PUBLIC_API_BASE_URL is not set");
-
   });
   it("ensure late check is ignored", { timeout: 5_000_000 }, async () => {
     const user = userEvent.setup();

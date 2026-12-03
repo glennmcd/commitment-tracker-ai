@@ -39,6 +39,8 @@ class ErrorCode(StrEnum):
     INVALID_IMPORT_OPTIONS = "invalid_import_options"
     BATCH_EMPTY = "batch_empty"
     BATCH_VALIDATION = "batch_validation"
+    RUN_IN_PROGRESS = "run_in_progress"
+    SET_NOT_FOUND = "set_not_found"
 
 
 class ErrorDetail(BaseModel):
@@ -84,6 +86,12 @@ class GatewayError:
     key: str
     message: str
     explanation: str
+
+
+RUN_IN_PROGRESS = ApiError(
+    409, ErrorCode.RUN_IN_PROGRESS, "Another evaluation run is still in progress."
+)
+SET_NOT_FOUND = ApiError(404, ErrorCode.SET_NOT_FOUND, "The specified set could not be found.")
 
 
 VALIDATION = ApiError(

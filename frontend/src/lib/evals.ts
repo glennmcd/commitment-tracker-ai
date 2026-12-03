@@ -121,6 +121,8 @@ export interface Scores {
   cost_usd: number | null;
 }
 
+export type Precision = "day" | "week" | "event" | "vague" | "none";
+
 export interface ExpectedSpan {
   turn_index: number;
   label: Label;
@@ -130,7 +132,7 @@ export interface ExpectedSpan {
   action_keywords: string[];
   due_raw: string | null;
   due_resolved: string | null;
-  precision: string;
+  precision: Precision;
   condition: string | null;
 }
 
@@ -143,7 +145,7 @@ export interface PredictedSpan {
   action: string | null;
   due_raw: string | null;
   due_resolved: string | null;
-  precision: string;
+  precision: Precision;
   condition: string | null;
 }
 

@@ -4,9 +4,9 @@ import { useReducer, useRef } from "react";
 import { type ApiClient } from "@/api/client";
 import type { components } from "@/api/schema";
 import { checkImport, importBatch, readRequest } from "@/lib/evalImports";
+import { clientOrProblem } from "../Demo";
 import { ImportFindings } from "./ImportFindings";
 import { ImportForm } from "./ImportForm";
-import { clientOrProblem } from "../Demo";
 
 type ImportRequest = components["schemas"]["ImportRequest"];
 type ImportReport = components["schemas"]["ImportReport"];
@@ -68,7 +68,7 @@ export function EvalImporter({ client }: { client?: ApiClient }) {
 
   const batchRef = useRef<HTMLInputElement>(null);
 
-  function ensureClient(problemState:{type:"importFailed"|"checkFailed"}): ApiClient | null {
+  function ensureClient(problemState: { type: "importFailed" | "checkFailed" }): ApiClient | null {
     if (client) return client;
     const api = clientOrProblem();
     if ("problem" in api) {
@@ -129,7 +129,7 @@ export function EvalImporter({ client }: { client?: ApiClient }) {
   }
 
   return (
-    <div> 
+    <div>
       <h2>Evaluation Importer</h2>
       <ImportForm
         disabled={importState.status === "checking" || importState.status === "importing"}

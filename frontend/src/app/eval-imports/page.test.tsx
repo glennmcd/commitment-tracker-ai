@@ -5,10 +5,10 @@ import { ApiConfigError } from "@/api/client";
 import { clearPassword, getPassword, passwordRejected, setPassword } from "@/lib/password";
 import EvalImportsPage from "./page";
 
-const client = { 
+const client = {
   GET: vi.fn((...args) => {
     debugger; // Or set a breakpoint on this line in VS Code
-  }) 
+  }),
 };
 const getApiClient = vi.fn();
 
@@ -22,13 +22,13 @@ describe("EvalImport password gate", () => {
 
   it("Has one h1", async () => {
     setPassword("open sesame");
-    render(<EvalImportsPage  />);
+    render(<EvalImportsPage />);
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s.length).toBe(1);
   });
   it("opens straight away in a EvalImportsPage", async () => {
     setPassword("open sesame");
-    render(<EvalImportsPage  />);
+    render(<EvalImportsPage />);
 
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
     expect(
@@ -38,7 +38,7 @@ describe("EvalImport password gate", () => {
     expect(screen.queryByLabelText("JSONL file")).toBeInTheDocument();
   });
   it("Keeps the importer behind the password", () => {
-    render(<EvalImportsPage  />);
+    render(<EvalImportsPage />);
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
     expect(screen.queryByLabelText("JSONL file")).not.toBeInTheDocument();
   });
