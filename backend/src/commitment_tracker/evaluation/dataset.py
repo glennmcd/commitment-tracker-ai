@@ -34,6 +34,9 @@ class EvalModel(BaseModel):
 
 
 class ExpectedSpan(EvalModel):
+    # The API's schema lists every field as present: a served span always carries them all.
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
+
     turn_index: int = Field(ge=0)
     label: Label
     quote: str = Field(min_length=1, description="Text from the turn that identifies the span.")

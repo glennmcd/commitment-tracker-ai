@@ -378,19 +378,19 @@ export interface components {
              */
             quote: string;
             /** Owner */
-            owner?: string | null;
+            owner: string | null;
             /** Recipient */
-            recipient?: string | null;
+            recipient: string | null;
             /** Action Keywords */
-            action_keywords?: string[];
+            action_keywords: string[];
             /** Due Raw */
-            due_raw?: string | null;
+            due_raw: string | null;
             /** Due Resolved */
-            due_resolved?: string | null;
+            due_resolved: string | null;
             /** @default none */
             precision: components["schemas"]["Precision"];
             /** Condition */
-            condition?: string | null;
+            condition: string | null;
         };
         /** FailedItem */
         FailedItem: {
@@ -693,17 +693,17 @@ export interface components {
             /** Duration Seconds */
             duration_seconds: number;
             /** Served By */
-            served_by?: string[];
+            served_by: string[];
             /** Set Name */
-            set_name?: string | null;
+            set_name: string | null;
             /** Set Sha256 */
-            set_sha256?: string | null;
+            set_sha256: string | null;
             /** Set Items */
-            set_items?: number | null;
+            set_items: number | null;
             /** Configuration */
-            configuration?: string | null;
+            configuration: string | null;
             /** Stages */
-            stages?: {
+            stages: {
                 [key: string]: string;
             };
         };
@@ -720,9 +720,7 @@ export interface components {
             /** Note */
             note: string | null;
             /** Turns */
-            turns: {
-                [key: string]: string;
-            }[] | null;
+            turns: components["schemas"]["RunTurn"][] | null;
             /** Expected */
             expected: components["schemas"]["ExpectedSpan"][] | null;
             /** Expected Labels */
@@ -745,6 +743,13 @@ export interface components {
             dropped_quotes: number | null;
             /** Flagged Turns */
             flagged_turns: number[] | null;
+        };
+        /** RunTurn */
+        RunTurn: {
+            /** Speaker */
+            speaker: string;
+            /** Text */
+            text: string;
         };
         /** SampleSummary */
         SampleSummary: {

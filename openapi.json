@@ -2149,7 +2149,14 @@
         "required": [
           "turn_index",
           "label",
-          "quote"
+          "quote",
+          "owner",
+          "recipient",
+          "action_keywords",
+          "due_raw",
+          "due_resolved",
+          "precision",
+          "condition"
         ],
         "title": "ExpectedSpan"
       },
@@ -2994,7 +3001,13 @@
           "effort",
           "dataset",
           "started_at",
-          "duration_seconds"
+          "duration_seconds",
+          "served_by",
+          "set_name",
+          "set_sha256",
+          "set_items",
+          "configuration",
+          "stages"
         ],
         "title": "RunInfo"
       },
@@ -3048,10 +3061,7 @@
             "anyOf": [
               {
                 "items": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object"
+                  "$ref": "#/components/schemas/RunTurn"
                 },
                 "type": "array"
               },
@@ -3198,6 +3208,24 @@
           "flagged_turns"
         ],
         "title": "RunItem"
+      },
+      "RunTurn": {
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "speaker",
+          "text"
+        ],
+        "title": "RunTurn"
       },
       "SampleSummary": {
         "properties": {

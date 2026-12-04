@@ -22,7 +22,7 @@ from commitment_tracker.evaluation.compare import item_correct
 from commitment_tracker.evaluation.dataset import EvalItem, canonical_sha256
 from commitment_tracker.evaluation.report import DEFAULT_REPORTS_DIR, ItemDetail, Report
 from commitment_tracker.evaluation.rescore import RescoreError, result_from_detail
-from commitment_tracker.evaluation.runs import EvalRun, RunItem
+from commitment_tracker.evaluation.runs import EvalRun, RunItem, RunTurn
 from commitment_tracker.evaluation.sets import (
     SETS_DIR,
     list_sets,
@@ -96,7 +96,7 @@ def _item_entry(detail: ItemDetail, item: EvalItem | None, report: Report, audio
         provenance=detail.provenance or (item.provenance if item else None),
         call_date=item.call_date.isoformat() if item else None,
         note=item.note if item else None,
-        turns=[{"speaker": t.speaker, "text": t.text} for t in turns] if turns else None,
+        turns=[RunTurn(speaker=t.speaker, text=t.text) for t in turns] if turns else None,
         expected=list(item.expected) if item and not audio else None,
         expected_labels=detail.expected,
         predicted=detail.spans,

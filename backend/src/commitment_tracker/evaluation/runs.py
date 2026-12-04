@@ -17,13 +17,18 @@ from commitment_tracker.evaluation.report import (
 )
 
 
+class RunTurn(BaseModel):
+    speaker: str
+    text: str
+
+
 class RunItem(BaseModel):
     id: str
     tags: list[str]
     provenance: str | None
     call_date: str | None
     note: str | None
-    turns: list[dict[str, str]] | None
+    turns: list[RunTurn] | None
     expected: list[ExpectedSpan] | None
     expected_labels: list[str]
     predicted: list[PredictedSpan] | None

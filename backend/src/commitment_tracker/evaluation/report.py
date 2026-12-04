@@ -7,7 +7,7 @@ Files go to backend/eval/reports/<set>/ (or `adhoc/` for `--data` and staging ru
 from datetime import date, datetime
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from commitment_tracker.evaluation.audio_eval import AudioScores
 from commitment_tracker.evaluation.dataset import EvalItem
@@ -21,6 +21,9 @@ DEFAULT_REPORTS_DIR = Path(__file__).resolve().parents[3] / "eval" / "reports"
 
 
 class RunInfo(BaseModel):
+    # The API's schema lists every field as present: a served report always carries them all.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     model: str
     prompt_version: str
     prompt_sha256: str
