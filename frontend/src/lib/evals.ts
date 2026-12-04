@@ -1,10 +1,15 @@
 /**
  * Types and selectors for the evaluation data that `uv run eval-export-site` writes to src/data/evals/
  * (backend/src/commitment_tracker/evaluation/site_export.py). The pages read it at build time; nothing is fetched.
- * The types are kept by hand; `parseIndex` and `parseRun` check the parts the pages rely on, and a test runs them
- * over the committed export so a change on the Python side fails here rather than on the page.
+ * A run's types come from the API schema (`EvalRun` in backend/.../evaluation/runs.py, which the export also
+ * builds with), so the static runs and `EvalRunStatus.report` share one definition. The index types are kept by
+ * hand, because the API never serves the index. `parseIndex` and `parseRun` check the parts the pages rely on, and
+ * a test runs them over the committed export so a change on the Python side fails here rather than on the page.
  */
+import type { components } from "@/api/schema";
 import type { Label } from "@/lib/labels";
+
+type Schemas = components["schemas"];
 
 export const LABEL_ORDER: Label[] = [
   "COMMITMENT",
@@ -58,13 +63,6 @@ export interface RunRow {
   screen_misses: number | null;
 }
 
-export interface AudioSlice {
-  clips: number;
-  ledger_f1_audio: number;
-  ledger_f1_text: number;
-  penalty: number;
-}
-
 export interface AudioRow {
   run: string;
   configuration: string;
@@ -89,133 +87,17 @@ export interface EvalIndex {
   agreement: { generators: AgreementRow[]; labels: AgreementRow[] };
 }
 
-export interface LabelScore {
-  precision: number;
-  recall: number;
-  f1: number;
-  support: number;
-}
-
-export interface Scores {
-  items: number;
-  scored_items: number;
-  accuracy: number;
-  macro_f1: number;
-  labels: Record<string, LabelScore>;
-  confusion: { labels: string[]; rows: number[][] };
-  ledger: {
-    precision: number;
-    recall: number;
-    f1: number;
-    true_positives: number;
-    false_positives: number;
-    false_negatives: number;
-  };
-  fields: Record<string, { correct: number; total: number; accuracy: number | null }>;
-  ambiguous: { item_id: string; expected: string; predicted: string }[];
-  failed_items: { item_id: string; error: string }[];
-  quote_failures: number;
-  retried_items: number;
-  cache_hits: number;
-  latency_ms: { p50: number; p95: number } | null;
-  cost_usd: number | null;
-}
-
-export type Precision = "day" | "week" | "event" | "vague" | "none";
-
-export interface ExpectedSpan {
-  turn_index: number;
-  label: Label;
-  quote: string;
-  owner: string | null;
-  recipient: string | null;
-  action_keywords: string[];
-  due_raw: string | null;
-  due_resolved: string | null;
-  precision: Precision;
-  condition: string | null;
-}
-
-export interface PredictedSpan {
-  turn_index: number;
-  label: Label;
-  quote: string;
-  owner: string | null;
-  recipient: string | null;
-  action: string | null;
-  due_raw: string | null;
-  due_resolved: string | null;
-  precision: Precision;
-  condition: string | null;
-}
-
-export interface RunItem {
-  id: string;
-  tags: string[];
-  provenance: string | null;
-  call_date: string | null;
-  note: string | null;
-  turns: { speaker: string; text: string }[] | null;
-  expected: ExpectedSpan[] | null;
-  expected_labels: string[];
-  predicted: PredictedSpan[] | null;
-  predicted_labels: string[];
-  correct: boolean | null;
-  error: string | null;
-  cached: boolean;
-  latency_ms: number | null;
-  cost_usd: number | null;
-  dropped_quotes: number | null;
-  flagged_turns: number[] | null;
-}
-
-export interface RunInfo {
-  model: string;
-  prompt_version: string;
-  prompt_sha256: string;
-  effort: string;
-  dataset: string;
-  started_at: string;
-  duration_seconds: number;
-  served_by: string[];
-  set_name: string | null;
-  set_sha256: string | null;
-  set_items: number | null;
-  configuration: string | null;
-  stages: Record<string, string>;
-}
-
-export interface ProvenanceScore {
-  items: number;
-  scored_items: number;
-  ledger_f1: number;
-  ledger_precision: number;
-  ledger_recall: number;
-  accuracy: number;
-}
-
-export interface TwoStageScores {
-  turns: number;
-  flagged_turns: number;
-  escalation_rate: number;
-  screen_misses: number;
-  screen_miss_items: string[];
-  stage_cost_usd: Record<string, number | null>;
-}
-
-export interface EvalRun {
-  id: string;
-  set: string;
-  configuration: string; // the configuration's name, or the model id for runs without one
-  legacy: boolean;
-  audio: boolean;
-  run: RunInfo;
-  scores: Scores;
-  by_provenance: Record<string, ProvenanceScore>;
-  two_stage: TwoStageScores | null;
-  audio_scores: (Omit<AudioRow, "run" | "configuration"> & { text_set_sha256: string }) | null;
-  items: RunItem[];
-}
+export type EvalRun = Schemas["EvalRun"];
+export type RunInfo = Schemas["RunInfo"];
+export type RunItem = Schemas["RunItem"];
+export type Scores = Schemas["Scores"];
+export type LabelScore = Schemas["LabelScore"];
+export type ProvenanceScore = Schemas["ProvenanceScore"];
+export type TwoStageScores = Schemas["TwoStageScores"];
+export type ExpectedSpan = Schemas["ExpectedSpan"];
+export type PredictedSpan = Schemas["PredictedSpan"];
+export type AudioSlice = Schemas["AudioSlice"];
+export type Precision = Schemas["Precision"];
 
 // ---- Runtime checks -------------------------------------------------------------------------------------------
 
