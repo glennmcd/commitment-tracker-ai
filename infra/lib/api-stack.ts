@@ -56,6 +56,8 @@ const API_ROUTES: readonly (readonly [HttpMethod, string])[] = [
   [HttpMethod.GET, "/samples"],
   [HttpMethod.POST, "/eval-imports"],
   [HttpMethod.POST, "/eval-imports/check"],
+  [HttpMethod.POST, "/eval-runs"],
+  [HttpMethod.GET, "/eval-runs/{run_id}"],
 ];
 
 /** The site and local development: the only origins the API and the upload bucket accept from a browser. */

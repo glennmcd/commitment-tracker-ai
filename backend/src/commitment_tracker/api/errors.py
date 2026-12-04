@@ -176,6 +176,8 @@ REGISTRY: tuple[ApiError, ...] = (
     INVALID_IMPORT_OPTIONS,
     BATCH_EMPTY,
     BATCH_VALIDATION,
+    RUN_IN_PROGRESS,
+    SET_NOT_FOUND,
 )
 
 FORBIDDEN = GatewayError(

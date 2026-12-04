@@ -191,11 +191,7 @@ EVAL_RUN_RESPONSES = route_responses(
         SET_NOT_FOUND,
     )
 )
-EVAL_RUN_GET_RESPONSES = route_responses(
-    errors=(
-        VALIDATION,
-        )
-    )
+EVAL_RUN_GET_RESPONSES = route_responses(errors=(VALIDATION,))
 
 
 def _show_app_logs() -> None:
