@@ -22,6 +22,7 @@ from commitment_tracker.evaluation.compare import item_correct
 from commitment_tracker.evaluation.dataset import EvalItem, canonical_sha256
 from commitment_tracker.evaluation.report import DEFAULT_REPORTS_DIR, ItemDetail, Report
 from commitment_tracker.evaluation.rescore import RescoreError, result_from_detail
+from commitment_tracker.evaluation.runs import EvalRun, RunItem
 from commitment_tracker.evaluation.sets import (
     SETS_DIR,
     list_sets,
@@ -76,9 +77,7 @@ def _items_by_set(root: Path) -> dict[str, tuple[str, dict[str, EvalItem]]]:
     return by_set
 
 
-def _item_entry(
-    detail: ItemDetail, item: EvalItem | None, report: Report, audio: bool
-) -> dict[str, Any]:
+def _item_entry(detail: ItemDetail, item: EvalItem | None, report: Report, audio: bool) -> RunItem:
     correct: bool | None = None
     if detail.spans is not None and item is not None and not audio:
         try:
@@ -91,29 +90,25 @@ def _item_entry(
     # An audio run's spans point at transcribed turns, so the text item's expected spans (on the
     # original turns) would pair wrongly; its items are shown without them and not judged.
     turns = detail.transcript if audio else (item.turns if item else None)
-    return {
-        "id": detail.item_id,
-        "tags": detail.tags,
-        "provenance": detail.provenance or (item.provenance if item else None),
-        "call_date": item.call_date.isoformat() if item else None,
-        "note": item.note if item else None,
-        "turns": [{"speaker": t.speaker, "text": t.text} for t in turns] if turns else None,
-        "expected": [s.model_dump(mode="json") for s in item.expected]
-        if item and not audio
-        else None,
-        "expected_labels": detail.expected,
-        "predicted": [s.model_dump(mode="json") for s in detail.spans]
-        if detail.spans is not None
-        else None,
-        "predicted_labels": detail.predicted,
-        "correct": correct,
-        "error": detail.error,
-        "cached": detail.cached,
-        "latency_ms": detail.latency_ms,
-        "cost_usd": detail.cost_usd,
-        "dropped_quotes": detail.dropped_quotes,
-        "flagged_turns": detail.flagged_turns,
-    }
+    return RunItem(
+        id=detail.item_id,
+        tags=detail.tags,
+        provenance=detail.provenance or (item.provenance if item else None),
+        call_date=item.call_date.isoformat() if item else None,
+        note=item.note if item else None,
+        turns=[{"speaker": t.speaker, "text": t.text} for t in turns] if turns else None,
+        expected=list(item.expected) if item and not audio else None,
+        expected_labels=detail.expected,
+        predicted=detail.spans,
+        predicted_labels=detail.predicted,
+        correct=correct,
+        error=detail.error,
+        cached=detail.cached,
+        latency_ms=detail.latency_ms,
+        cost_usd=detail.cost_usd,
+        dropped_quotes=detail.dropped_quotes,
+        flagged_turns=detail.flagged_turns,
+    )
 
 
 def _configuration(report: Report) -> str:
@@ -173,28 +168,20 @@ def export_site(
             # Join only a run of the set's current version; an older run keeps its own labels.
             pinned = report.run.set_sha256 is not None and report.run.set_sha256 == current_sha
             items = current_items if pinned else {}
-            _write(
-                out / "runs" / f"{run_id}.json",
-                {
-                    "id": run_id,
-                    "set": folder.name,
-                    "configuration": _configuration(report),
-                    "legacy": report.run.set_sha256 is None,
-                    "audio": audio,
-                    "run": report.run.model_dump(mode="json"),
-                    "scores": report.scores.model_dump(mode="json"),
-                    "by_provenance": {
-                        k: v.model_dump(mode="json") for k, v in report.by_provenance.items()
-                    },
-                    "two_stage": report.two_stage.model_dump(mode="json")
-                    if report.two_stage
-                    else None,
-                    "audio_scores": report.audio.model_dump(mode="json") if report.audio else None,
-                    "items": [
-                        _item_entry(d, items.get(d.item_id), report, audio) for d in report.items
-                    ],
-                },
+            run = EvalRun(
+                id=run_id,
+                set=folder.name,
+                configuration=_configuration(report),
+                legacy=report.run.set_sha256 is None,
+                audio=audio,
+                run=report.run,
+                scores=report.scores,
+                by_provenance=report.by_provenance,
+                two_stage=report.two_stage,
+                audio_scores=report.audio,
+                items=[_item_entry(d, items.get(d.item_id), report, audio) for d in report.items],
             )
+            _write(out / "runs" / f"{run_id}.json", run.model_dump(mode="json"))
             runs.append({**_row(run_id, folder.name, report), "_audio": report.audio})
 
     results: dict[str, list[dict[str, Any]]] = {}
