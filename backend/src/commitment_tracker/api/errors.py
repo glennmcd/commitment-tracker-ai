@@ -39,6 +39,7 @@ class ErrorCode(StrEnum):
     INVALID_IMPORT_OPTIONS = "invalid_import_options"
     BATCH_EMPTY = "batch_empty"
     BATCH_VALIDATION = "batch_validation"
+    RUN_NOT_FOUND = "run_not_found"
     RUN_IN_PROGRESS = "run_in_progress"
     SET_NOT_FOUND = "set_not_found"
 
@@ -90,6 +91,9 @@ class GatewayError:
 
 RUN_IN_PROGRESS = ApiError(
     409, ErrorCode.RUN_IN_PROGRESS, "Another evaluation run is still in progress."
+)
+RUN_NOT_FOUND = ApiError(
+    404, ErrorCode.RUN_NOT_FOUND, "The specified evaluation run could not be found."
 )
 SET_NOT_FOUND = ApiError(404, ErrorCode.SET_NOT_FOUND, "The specified set could not be found.")
 
@@ -178,6 +182,7 @@ REGISTRY: tuple[ApiError, ...] = (
     BATCH_VALIDATION,
     RUN_IN_PROGRESS,
     SET_NOT_FOUND,
+    RUN_NOT_FOUND,
 )
 
 FORBIDDEN = GatewayError(

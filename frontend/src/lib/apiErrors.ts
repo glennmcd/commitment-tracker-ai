@@ -42,6 +42,7 @@ const MESSAGES: Record<ErrorCode | WorkerErrorCode | EvalRunErrorCode, string> =
   eval_budget_exceeded: "The evaluation budget has been exceeded.",
   run_in_progress: "Another evaluation run is still in progress.",
   set_not_found: "The specified set could not be found.",
+  run_not_found: "The specified run could not be found.",
 };
 
 /** The code in an error body, when it is one the schema defines. */

@@ -299,7 +299,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "validation_error" | "rate_limited" | "daily_budget_exhausted" | "model_unavailable" | "model_output_invalid" | "model_refused" | "extraction_failed" | "uploads_unavailable" | "upload_not_found" | "sample_not_found" | "audio_too_long" | "audio_invalid" | "jobs_unavailable" | "job_not_found" | "job_not_finished" | "span_not_found" | "imports_disabled" | "batch_exists" | "invalid_import_options" | "batch_empty" | "batch_validation" | "run_in_progress" | "set_not_found";
+        ErrorCode: "validation_error" | "rate_limited" | "daily_budget_exhausted" | "model_unavailable" | "model_output_invalid" | "model_refused" | "extraction_failed" | "uploads_unavailable" | "upload_not_found" | "sample_not_found" | "audio_too_long" | "audio_invalid" | "jobs_unavailable" | "job_not_found" | "job_not_finished" | "span_not_found" | "imports_disabled" | "batch_exists" | "invalid_import_options" | "batch_empty" | "batch_validation" | "run_not_found" | "run_in_progress" | "set_not_found";
         /** ErrorDetail */
         ErrorDetail: {
             /** Loc */
@@ -1453,7 +1453,10 @@ export interface operations {
                     "application/json": components["schemas"]["GatewayErrorResponse"];
                 };
             };
-            /** @description - `set_not_found`: The specified set could not be found. */
+            /**
+             * @description - `set_not_found`: The specified set could not be found.
+             *     - `run_not_found`: The specified evaluation run could not be found.
+             */
             404: {
                 headers: {
                     [name: string]: unknown;

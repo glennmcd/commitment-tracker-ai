@@ -39,6 +39,7 @@ from commitment_tracker.api.errors import (
     MODEL_UNAVAILABLE,
     RATE_LIMITED,
     RUN_IN_PROGRESS,
+    RUN_NOT_FOUND,
     SET_NOT_FOUND,
     VALIDATION,
     ApiError,
@@ -98,7 +99,7 @@ logger = logging.getLogger(__name__)
 # The API contract version, published as info.version in openapi.json. Bump it by hand when the
 # request or response shape changes; it is separate from the release version (commitment_tracker
 # .__version__), so releases don't change openapi.json or the frontend client generated from it.
-API_VERSION = "0.5.0"
+API_VERSION = "0.6.0"
 
 # A link label such as "alice" or "mailing-2026-10": short and plain, so it cannot forge a log line.
 SOURCE_LABEL = re.compile(r"[A-Za-z0-9._-]{1,64}")
@@ -189,9 +190,10 @@ EVAL_RUN_RESPONSES = route_responses(
         VALIDATION,
         RUN_IN_PROGRESS,
         SET_NOT_FOUND,
+        
     )
 )
-EVAL_RUN_GET_RESPONSES = route_responses(errors=(VALIDATION,))
+EVAL_RUN_GET_RESPONSES = route_responses(errors=(VALIDATION,RUN_NOT_FOUND,))
 
 
 def _show_app_logs() -> None:

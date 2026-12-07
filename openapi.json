@@ -3,7 +3,7 @@
   "info": {
     "title": "Commitment Tracker AI",
     "description": "Extracts commitments from conversation transcripts.",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/health": {
@@ -1053,7 +1053,7 @@
             }
           },
           "404": {
-            "description": "- `set_not_found`: The specified set could not be found.",
+            "description": "- `set_not_found`: The specified set could not be found.\n- `run_not_found`: The specified evaluation run could not be found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1066,6 +1066,16 @@
                       "error": {
                         "code": "set_not_found",
                         "message": "The specified set could not be found.",
+                        "details": []
+                      }
+                    }
+                  },
+                  "run_not_found": {
+                    "summary": "The specified evaluation run could not be found.",
+                    "value": {
+                      "error": {
+                        "code": "run_not_found",
+                        "message": "The specified evaluation run could not be found.",
                         "details": []
                       }
                     }
@@ -1835,6 +1845,7 @@
           "invalid_import_options",
           "batch_empty",
           "batch_validation",
+          "run_not_found",
           "run_in_progress",
           "set_not_found"
         ],
