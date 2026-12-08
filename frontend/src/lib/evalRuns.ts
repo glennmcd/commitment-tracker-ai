@@ -1,6 +1,8 @@
 import type { ApiClient } from "@/api/client";
 import type { components } from "@/api/schema";
-import { codeOf, type ErrorCode, explain, explainFailure, NETWORK } from "./apiErrors";
+import { dollars } from "@/lib/evals";
+import { codeOf, type ErrorCode, explainFailure, NETWORK } from "./apiErrors";
+import { type PollOptions, pollUntil } from "./polling";
 
 type EvalRunRequest = components["schemas"]["EvalRunRequest"];
 type EvalRunStatus = components["schemas"]["EvalRunStatus"];
@@ -16,4 +18,26 @@ export async function startEvalRun(
   } catch {
     return { ok: false, message: NETWORK };
   }
+}
+
+const MAX_POLLS = 60;
+
+/** Polls an evaluation run once a second until it is done or failed. */
+export async function pollEvalRun(
+  client: ApiClient,
+  runId: string,
+  options: PollOptions<EvalRunStatus> = {},
+): Promise<{ ok: true; run: EvalRunStatus } | { ok: false; message: string; cancelled?: boolean }> {
+  const result = await pollUntil(() => client.GET("/eval-runs/{run_id}", { params: { path: { run_id: runId } } }), {
+    ...options,
+    maxPolls: options.maxPolls ?? MAX_POLLS,
+  });
+  return result.ok ? { ok: true, run: result.value } : result;
+}
+
+export function progressText(run: EvalRunStatus): string {
+  if (run.status === "queued") return "Queued.";
+  if (run.status === "done") return `Finished ${run.items_done} items for ${dollars(run.cost_usd)}.`;
+  const costText = run.cost_usd != null ? `, ${dollars(run.cost_usd)} so far` : "";
+  return `${run.items_done} of ${run.items_total} items${costText}.`;
 }
