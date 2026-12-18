@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { pollEvalRun, progressText, startEvalRun } from "@/lib/evalRuns";
+import { pollEvalRun, progressText, runChoices, startEvalRun } from "@/lib/evalRuns";
 import { failure, fakeClient, ok } from "@/lib/testExports";
+import { index } from "@/test/evalFixtures";
 import { doneRun, RUN_ID, runStatus } from "@/test/evalRunFixtures";
 import { type ErrorCode, explain, NETWORK } from "./apiErrors";
 
@@ -141,4 +142,10 @@ describe("pollEvalRun", () => {
     ["in_progress_no_cost", runStatus({ items_done: 40, cost_usd: null }), "40 of 68 items."],
     ["done", doneRun, "Finished 68 items for $0.4100."],
   ])("describes %s", (_message, run, text) => expect(progressText(run)).toBe(text));
+});
+
+describe("runChoices", () => {
+  it("reads the set names and configuration names from the committed index", () => {
+    expect(runChoices(index)).toEqual({ sets: ["test"], configurations: ["haiku", "two-stage"] });
+  });
 });
