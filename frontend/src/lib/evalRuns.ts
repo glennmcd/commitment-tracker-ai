@@ -1,11 +1,13 @@
 import type { ApiClient } from "@/api/client";
 import type { components } from "@/api/schema";
-import { dollars } from "@/lib/evals";
+import { dollars, type EvalIndex } from "@/lib/evals";
 import { codeOf, type ErrorCode, explainFailure, NETWORK } from "./apiErrors";
 import { type PollOptions, pollUntil } from "./polling";
+import config from "../../next.config";
 
 type EvalRunRequest = components["schemas"]["EvalRunRequest"];
 type EvalRunStatus = components["schemas"]["EvalRunStatus"];
+
 
 export async function startEvalRun(
   client: ApiClient,
@@ -40,4 +42,19 @@ export function progressText(run: EvalRunStatus): string {
   if (run.status === "done") return `Finished ${run.items_done} items for ${dollars(run.cost_usd)}.`;
   const costText = run.cost_usd != null ? `, ${dollars(run.cost_usd)} so far` : "";
   return `${run.items_done} of ${run.items_total} items${costText}.`;
+}
+
+export function runChoices(index: EvalIndex): { sets: string[]; configurations: string[] } {
+  const sets = index.sets.map((s) => s.name);
+  const configurations:string[] = [];
+
+ for (const set of index.sets) {
+   const rows = index.results[set.name];
+   if (!rows) continue;
+   for (const row of rows) {
+     const config = row.configuration;
+     if (!configurations.includes(config)) configurations.push(config);
+   }
+ }
+  return { sets, configurations };
 }
