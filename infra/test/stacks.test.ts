@@ -326,7 +326,7 @@ describe("the site password", () => {
     expect(envOf(defaults.template, "AuthorizerFunction")).toEqual({ PASSWORD_PARAMETER });
     defaults.template.hasResourceProperties("AWS::Lambda::Function", {
       Handler: "index.handler",
-      Runtime: "nodejs22.x",
+      Runtime: "nodejs24.x",
       Architectures: ["arm64"],
       Environment: { Variables: { PASSWORD_PARAMETER } },
     });
