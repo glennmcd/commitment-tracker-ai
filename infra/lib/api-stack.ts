@@ -326,7 +326,7 @@ export class ApiStack extends Stack {
     const fn = new LambdaFunction(this, "AuthorizerFunction", {
       code: Code.fromAsset(AUTHORIZER_CODE_PATH),
       handler: "index.handler",
-      runtime: Runtime.NODEJS_22_X,
+      runtime: Runtime.NODEJS_24_X,
       architecture: Architecture.ARM_64,
       memorySize: 128,
       timeout: Duration.seconds(5),
@@ -547,7 +547,7 @@ export class ApiStack extends Stack {
     const stopFunction = new LambdaFunction(this, "BudgetStopFunction", {
       code: Code.fromAsset(BUDGET_STOP_CODE_PATH),
       handler: "index.handler",
-      runtime: Runtime.NODEJS_22_X,
+      runtime: Runtime.NODEJS_24_X,
       architecture: Architecture.ARM_64,
       memorySize: 128,
       timeout: Duration.seconds(30),

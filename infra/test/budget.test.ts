@@ -70,7 +70,7 @@ describe("the kill switch", () => {
     const functions = resources(budget.template, "AWS::Lambda::Function");
     const [, stop] = named(functions, "BudgetStopFunction");
     expect(stop.Properties).toMatchObject({
-      Runtime: "nodejs22.x",
+      Runtime: "nodejs24.x",
       Architectures: ["arm64"],
       Handler: "index.handler",
       Timeout: 30,
